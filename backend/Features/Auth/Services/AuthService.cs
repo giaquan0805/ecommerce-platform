@@ -48,7 +48,7 @@ namespace ecommerce_platform.Features.Auth.Services
 
             if (existingEmail != null)
             {
-                throw new ConflictException("Email already exists.");
+                throw new ConflictException("Email alread   y exists.");
             }
 
             // Begin transaction

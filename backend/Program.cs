@@ -7,9 +7,11 @@ using ecommerce_platform.Domain.Entities;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 namespace ecommerce_platform
 {
@@ -96,7 +98,46 @@ namespace ecommerce_platform
 
             // Add services to the container.
             builder.Services.AddControllers();
-            builder.Services.AddOpenApi();
+            builder.Services.AddOpenApi(options =>
+            {
+                options.AddDocumentTransformer((document, context, cancellationToken) =>
+                {
+                    document.Components ??= new OpenApiComponents();
+
+                    document.Components.SecuritySchemes ??=
+                        new Dictionary<string, IOpenApiSecurityScheme>();
+
+                    document.Components.SecuritySchemes["Bearer"] =
+                        new OpenApiSecurityScheme
+                        {
+                            Type = SecuritySchemeType.Http,
+                            Scheme = "bearer",
+                            BearerFormat = "JWT",
+                            Description = "Enter your JWT access token."
+                        };
+
+                    return Task.CompletedTask;
+                });
+                options.AddOperationTransformer((operation, context, cancellationToken) =>
+                {
+                    var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+
+                    var requiresAuthorization = metadata.OfType<IAuthorizeData>().Any();
+                    var allowsAnonymous = metadata.OfType<IAllowAnonymous>().Any();
+
+                    if (requiresAuthorization && !allowsAnonymous)
+                    {
+                        operation.Security ??= new List<OpenApiSecurityRequirement>();
+
+                        operation.Security.Add(new OpenApiSecurityRequirement
+                        {
+                            [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+                        });
+                    }
+
+                    return Task.CompletedTask;
+                });
+            });
             builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
