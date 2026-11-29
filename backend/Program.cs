@@ -96,6 +96,7 @@ namespace ecommerce_platform
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
 
             var app = builder.Build();
 
