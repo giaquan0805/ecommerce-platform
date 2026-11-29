@@ -18,8 +18,8 @@ namespace ecommerce_platform.Features.Auth.Services
         private readonly IJwtTokenService _jwtTokenService;
 
         public AuthService(
-            UserManager<ApplicationUser> userManager, 
-            AppDbContext dbContext, 
+            UserManager<ApplicationUser> userManager,
+            AppDbContext dbContext,
             SignInManager<ApplicationUser> signInManager,
             IJwtTokenService jwtTokenService)
         {

@@ -1,4 +1,5 @@
 
+using ecommerce_platform.Common.Exceptions;
 using ecommerce_platform.Configurations;
 using ecommerce_platform.Data;
 using ecommerce_platform.Data.Seed;
@@ -98,6 +99,8 @@ namespace ecommerce_platform
             builder.Services.AddOpenApi();
             builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
 
             var app = builder.Build();
 
@@ -150,6 +153,8 @@ namespace ecommerce_platform
                     );
                 });
             }
+
+            app.UseExceptionHandler();
 
             app.UseHttpsRedirection();
 
