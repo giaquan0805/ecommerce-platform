@@ -33,7 +33,8 @@
     <Folder Include="Features\Orders\" />
     <Folder Include="Features\Products\" />
     <Folder Include="Features\Shops\" />
-    <Folder Include="Features\Users\" />
+    <Folder Include="Features\Users\DTOs\Addresses\" />
+    <Folder Include="Features\Users\DTOs\Admin\" />
     <Folder Include="Infrastructure\AI\" />
     <Folder Include="Infrastructure\Storage\" />
   </ItemGroup>

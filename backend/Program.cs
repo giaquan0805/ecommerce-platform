@@ -6,6 +6,8 @@ using ecommerce_platform.Data.Seed;
 using ecommerce_platform.Domain.Entities;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
+using ecommerce_platform.Features.Users.Interfaces;
+using ecommerce_platform.Features.Users.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -140,6 +142,7 @@ namespace ecommerce_platform
             });
             builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
 
