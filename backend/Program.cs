@@ -48,7 +48,8 @@ namespace ecommerce_platform
             })
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<AppDbContext>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddSignInManager();
 
             // ========== start: JWT Settings ==========
             var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
@@ -102,15 +103,13 @@ namespace ecommerce_platform
 
             using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider
-                    .GetRequiredService<AppDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
                 var canConnect = dbContext.Database.CanConnect();
                 Console.WriteLine($"PostgreSQL connection: {canConnect}");
 
                 // Seed Roles
-                var roleManager = scope.ServiceProvider
-                    .GetRequiredService<RoleManager<IdentityRole>>();
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
                 await IdentitySeeder.SeedRolesAsync(roleManager);
 

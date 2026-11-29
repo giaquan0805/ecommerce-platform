@@ -14,11 +14,19 @@ namespace ecommerce_platform.Features.Auth.Services
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly AppDbContext _dbContext;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IJwtTokenService _jwtTokenService;
 
-        public AuthService(UserManager<ApplicationUser> userManager, AppDbContext dbContext)
+        public AuthService(
+            UserManager<ApplicationUser> userManager, 
+            AppDbContext dbContext, 
+            SignInManager<ApplicationUser> signInManager,
+            IJwtTokenService jwtTokenService)
         {
             _userManager = userManager;
             _dbContext = dbContext;
+            _signInManager = signInManager;
+            _jwtTokenService = jwtTokenService;
         }
 
         public async Task RegisterAsync(RegisterRequest request)
@@ -108,9 +116,48 @@ namespace ecommerce_platform.Features.Auth.Services
             }
         }
 
-        public Task<AuthResponse> LoginAsync(LoginRequest request)
+        public async Task<AuthResponse> LoginAsync(LoginRequest request)
         {
-            throw new NotImplementedException();
+            var identifier = request.Identifier.Trim();
+
+            var user = identifier.Contains('@')
+                ? await _userManager.FindByEmailAsync(identifier)
+                : await _userManager.FindByNameAsync(identifier);
+
+            if (user == null)
+            {
+                throw new UnauthorizedException("Invalid username, email or password.");
+            }
+
+            var signInResult = await _signInManager.CheckPasswordSignInAsync(
+                user,
+                request.Password,
+                lockoutOnFailure: true);
+
+            if (!signInResult.Succeeded)
+            {
+                throw new UnauthorizedException("Invalid username, email or password.");
+            }
+
+            if (string.IsNullOrWhiteSpace(user.UserName) || string.IsNullOrWhiteSpace(user.Email))
+            {
+                throw new InvalidOperationException("User account data is invalid.");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var tokenResult = _jwtTokenService.GenerateToken(user, roles);
+
+            return new AuthResponse
+            {
+                UserId = user.Id,
+                UserName = user.UserName,
+                Email = user.Email,
+                FullName = user.FullName,
+                AvatarUrl = user.AvatarUrl,
+                Roles = roles,
+                AccessToken = tokenResult.AccessToken,
+                ExpiresAt = tokenResult.ExpiresAt
+            };
         }
     }
 }
