@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
@@ -36,7 +37,6 @@
     <Folder Include="Features\Users\DTOs\Addresses\" />
     <Folder Include="Features\Users\DTOs\Admin\" />
     <Folder Include="Infrastructure\AI\" />
-    <Folder Include="Infrastructure\Storage\" />
   </ItemGroup>
 
 </Project>

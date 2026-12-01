@@ -8,6 +8,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public string? AvatarUrl { get; set; }
 
+        public string? AvatarPublicId { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigation Property

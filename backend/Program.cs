@@ -1,4 +1,5 @@
 
+using CloudinaryDotNet;
 using ecommerce_platform.Common.Exceptions;
 using ecommerce_platform.Configurations;
 using ecommerce_platform.Data;
@@ -8,6 +9,8 @@ using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
 using ecommerce_platform.Features.Users.Interfaces;
 using ecommerce_platform.Features.Users.Services;
+using ecommerce_platform.Infrastructure.Storage.Interfaces;
+using ecommerce_platform.Infrastructure.Storage.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -56,7 +59,7 @@ namespace ecommerce_platform
                 .AddDefaultTokenProviders()
                 .AddSignInManager();
 
-            // ========== start: JWT Settings ==========
+// ========== start: JWT Settings ==========
             var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
             builder.Services.Configure<JwtSettings>(jwtSection);
             var jwtSettings = jwtSection.Get<JwtSettings>()
@@ -94,11 +97,35 @@ namespace ecommerce_platform
                     ClockSkew = TimeSpan.Zero
                 };
             });
-
             builder.Services.AddAuthorization();
-            // ========== end: JWT Authentication ==========
+// ========== end: JWT Authentication ==========
+
+            // Cloudinary configuration
+            var cloudinarySection = builder.Configuration.GetSection(CloudinarySettings.SectionName);
+
+            builder.Services.Configure<CloudinarySettings>(cloudinarySection);
+
+            var cloudinarySettings = cloudinarySection.Get<CloudinarySettings>()
+                ?? throw new InvalidOperationException("Cloudinary settings are missing.");
+
+            if (string.IsNullOrWhiteSpace(cloudinarySettings.CloudName) ||
+                string.IsNullOrWhiteSpace(cloudinarySettings.ApiKey) ||
+                string.IsNullOrWhiteSpace(cloudinarySettings.ApiSecret))
+            {
+                throw new InvalidOperationException("Cloudinary credentials are missing.");
+            }
+
+            var cloudinaryAccount = new Account(
+                cloudinarySettings.CloudName,
+                cloudinarySettings.ApiKey,
+                cloudinarySettings.ApiSecret);
+
+            var cloudinary = new Cloudinary(cloudinaryAccount);
+            cloudinary.Api.Secure = true;
 
             // Add services to the container.
+            builder.Services.AddSingleton(cloudinary);
+            builder.Services.AddScoped<IImageStorageService, CloudinaryStorageService>();
             builder.Services.AddControllers();
             builder.Services.AddOpenApi(options =>
             {

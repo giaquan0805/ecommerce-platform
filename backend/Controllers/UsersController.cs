@@ -62,5 +62,42 @@ namespace ecommerce_platform.Controllers
 
             return NoContent();
         }
+
+        [HttpPut("me/avatar")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(3 * 1024 * 1024)]
+        public async Task<ActionResult<AvatarResponse>> UploadAvatar(
+            IFormFile file,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var response = await _userService.UploadAvatarAsync(
+                userId,
+                file,
+                cancellationToken);
+
+            return Ok(response);
+        }
+
+        [HttpDelete("me/avatar")]
+        public async Task<IActionResult> DeleteAvatar()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            await _userService.DeleteAvatarAsync(userId);
+
+            return NoContent();
+        }
     }
 }
