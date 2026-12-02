@@ -28,15 +28,14 @@
 
   <ItemGroup>
     <Folder Include="Common\Middleware\" />
+    <Folder Include="Features\AI\DTOs\" />
     <Folder Include="Features\Cart\" />
-    <Folder Include="Features\AI\" />
     <Folder Include="Features\Payments\" />
     <Folder Include="Features\Orders\" />
     <Folder Include="Features\Products\" />
     <Folder Include="Features\Shops\" />
     <Folder Include="Features\Users\DTOs\Addresses\" />
     <Folder Include="Features\Users\DTOs\Admin\" />
-    <Folder Include="Infrastructure\AI\" />
   </ItemGroup>
 
 </Project>

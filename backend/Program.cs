@@ -9,6 +9,8 @@ using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
 using ecommerce_platform.Features.Users.Interfaces;
 using ecommerce_platform.Features.Users.Services;
+using ecommerce_platform.Infrastructure.AI.Interfaces;
+using ecommerce_platform.Infrastructure.AI.Services;
 using ecommerce_platform.Infrastructure.Storage.Interfaces;
 using ecommerce_platform.Infrastructure.Storage.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -59,7 +61,7 @@ namespace ecommerce_platform
                 .AddDefaultTokenProviders()
                 .AddSignInManager();
 
-// ========== start: JWT Settings ==========
+            // ========== start: JWT Settings ==========
             var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
             builder.Services.Configure<JwtSettings>(jwtSection);
             var jwtSettings = jwtSection.Get<JwtSettings>()
@@ -98,7 +100,7 @@ namespace ecommerce_platform
                 };
             });
             builder.Services.AddAuthorization();
-// ========== end: JWT Authentication ==========
+            // ========== end: JWT Authentication ==========
 
             // Cloudinary configuration
             var cloudinarySection = builder.Configuration.GetSection(CloudinarySettings.SectionName);
@@ -172,6 +174,14 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
+            builder.Services.Configure<OpenRouterOptions>(
+                builder.Configuration.GetSection(OpenRouterOptions.SectionName));
+            builder.Services.AddHttpClient<
+                IVirtualTryOnService,
+                OpenRouterAiService>(client =>
+                {
+                    client.Timeout = TimeSpan.FromSeconds(150);
+                });
 
             var app = builder.Build();
 
@@ -193,7 +203,7 @@ namespace ecommerce_platform
                     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
                     var adminSettings = builder.Configuration
-                        .GetSection(AdminSettings.SectionName)  
+                        .GetSection(AdminSettings.SectionName)
                         .Get<AdminSettings>()
                         ?? throw new InvalidOperationException("Admin settings are missing.");
 
