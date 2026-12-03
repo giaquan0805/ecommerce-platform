@@ -7,6 +7,12 @@ using ecommerce_platform.Data.Seed;
 using ecommerce_platform.Domain.Entities;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
+using ecommerce_platform.Features.Categories.Interfaces;
+using ecommerce_platform.Features.Categories.Services;
+using ecommerce_platform.Features.Products.Interfaces;
+using ecommerce_platform.Features.Products.Services;
+using ecommerce_platform.Features.Shops.Interfaces;
+using ecommerce_platform.Features.Shops.Services;
 using ecommerce_platform.Features.Users.Interfaces;
 using ecommerce_platform.Features.Users.Services;
 using ecommerce_platform.Infrastructure.AI.Interfaces;
@@ -182,6 +188,9 @@ namespace ecommerce_platform
                 {
                     client.Timeout = TimeSpan.FromSeconds(150);
                 });
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<IShopService, ShopService>();
 
             var app = builder.Build();
 
@@ -219,6 +228,13 @@ namespace ecommerce_platform
                         await transaction.RollbackAsync();
                         throw;
                     }
+                }
+
+                // Seed demo data
+                if (app.Environment.IsDevelopment() &&
+                    app.Configuration.GetValue<bool>("DemoData:Enabled"))
+                {
+                    await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
                 }
             }
 
