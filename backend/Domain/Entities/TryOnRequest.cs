@@ -70,5 +70,11 @@ namespace ecommerce_platform.Domain.Entities
         public AIModel? AIModel { get; set; }
 
         public ShopAIUsage? ShopAIUsage { get; set; }
+
+        public string? InputImagePublicId { get; set; }
+
+        public string? OutputImagePublicId { get; set; }
+
+        public string? InputImageHash { get; set; }
     }
 }

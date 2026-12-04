@@ -5,10 +5,20 @@ using ecommerce_platform.Configurations;
 using ecommerce_platform.Data;
 using ecommerce_platform.Data.Seed;
 using ecommerce_platform.Domain.Entities;
+using ecommerce_platform.Features.AI.Interfaces;
+using ecommerce_platform.Features.AI.Services;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
+using ecommerce_platform.Features.Categories.Interfaces;
+using ecommerce_platform.Features.Categories.Services;
+using ecommerce_platform.Features.Products.Interfaces;
+using ecommerce_platform.Features.Products.Services;
+using ecommerce_platform.Features.Shops.Interfaces;
+using ecommerce_platform.Features.Shops.Services;
 using ecommerce_platform.Features.Users.Interfaces;
 using ecommerce_platform.Features.Users.Services;
+using ecommerce_platform.Infrastructure.AI.Interfaces;
+using ecommerce_platform.Infrastructure.AI.Services;
 using ecommerce_platform.Infrastructure.Storage.Interfaces;
 using ecommerce_platform.Infrastructure.Storage.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -59,7 +69,7 @@ namespace ecommerce_platform
                 .AddDefaultTokenProviders()
                 .AddSignInManager();
 
-// ========== start: JWT Settings ==========
+            // ========== start: JWT Settings ==========
             var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
             builder.Services.Configure<JwtSettings>(jwtSection);
             var jwtSettings = jwtSection.Get<JwtSettings>()
@@ -98,7 +108,7 @@ namespace ecommerce_platform
                 };
             });
             builder.Services.AddAuthorization();
-// ========== end: JWT Authentication ==========
+            // ========== end: JWT Authentication ==========
 
             // Cloudinary configuration
             var cloudinarySection = builder.Configuration.GetSection(CloudinarySettings.SectionName);
@@ -172,6 +182,29 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
+            builder.Services.Configure<OpenRouterOptions>(
+                builder.Configuration.GetSection(OpenRouterOptions.SectionName));
+            builder.Services.AddHttpClient<
+                IVirtualTryOnService,
+                OpenRouterAiService>(client =>
+                {
+                    client.Timeout = TimeSpan.FromSeconds(150);
+                });
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<IShopService, ShopService>();
+            builder.Services.AddScoped<IPrivateImageStorageService, CloudinaryPrivateStorageService>();
+            builder.Services.AddScoped<IAIQuotaService, AIQuotaService>();
+            builder.Services.AddHttpClient("TryOnImages", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new HttpClientHandler
+                {
+                    AllowAutoRedirect = false
+                });
+            builder.Services.AddScoped<ITryOnService, TryOnService>();
 
             var app = builder.Build();
 
@@ -193,7 +226,7 @@ namespace ecommerce_platform
                     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
                     var adminSettings = builder.Configuration
-                        .GetSection(AdminSettings.SectionName)  
+                        .GetSection(AdminSettings.SectionName)
                         .Get<AdminSettings>()
                         ?? throw new InvalidOperationException("Admin settings are missing.");
 
@@ -209,6 +242,14 @@ namespace ecommerce_platform
                         await transaction.RollbackAsync();
                         throw;
                     }
+                }
+
+                // Seed demo data
+                if (app.Environment.IsDevelopment() &&
+                    app.Configuration.GetValue<bool>("DemoData:Enabled"))
+                {
+                    await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
+                    await DemoAIDataSeeder.SeedAsync(scope.ServiceProvider);
                 }
             }
 
