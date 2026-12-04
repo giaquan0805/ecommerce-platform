@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <Folder Include="Common\Middleware\" />
-    <Folder Include="Features\AI\DTOs\" />
     <Folder Include="Features\Cart\" />
     <Folder Include="Features\Payments\" />
     <Folder Include="Features\Orders\" />

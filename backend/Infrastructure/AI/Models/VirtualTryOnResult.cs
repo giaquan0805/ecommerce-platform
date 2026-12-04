@@ -2,7 +2,11 @@
 {
     public class VirtualTryOnResult
     {
-        public bool Success { get; set; }
+        public VirtualTryOnOutcome Outcome { get; set; }
+            = VirtualTryOnOutcome.Unknown;
+
+        public bool Success =>
+            Outcome == VirtualTryOnOutcome.Succeeded;
 
         public string Message { get; set; } = string.Empty;
 

@@ -1,0 +1,130 @@
+﻿using System.Security.Claims;
+using ecommerce_platform.Features.AI.DTOs;
+using ecommerce_platform.Features.AI.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ecommerce_platform.Controllers
+{
+    [ApiController]
+    [Route("api/ai/try-on")]
+    [Authorize]
+    public class TryOnController : ControllerBase
+    {
+        private readonly ITryOnService _tryOnService;
+
+        public TryOnController(ITryOnService tryOnService)
+        {
+            _tryOnService = tryOnService;
+        }
+
+        [HttpPost]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> CreateTryOn(
+            [FromForm] CreateTryOnRequest request,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _tryOnService.CreateTryOnAsync(
+                userId,
+                request,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpGet("availability")]
+        public async Task<IActionResult> CheckAvailability(
+            [FromQuery] long productId,
+            [FromQuery] string selectedColor,
+            CancellationToken cancellationToken)
+        {
+            var result = await _tryOnService.CheckAvailabilityAsync(
+                productId,
+                selectedColor,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpGet("history")]
+        public async Task<IActionResult> GetHistory(
+            [FromQuery] TryOnHistoryQueryParameters query,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _tryOnService.GetHistoryAsync(
+                userId,
+                query,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpGet("{id:long}")]
+        public async Task<IActionResult> GetTryOnById(
+            long id,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _tryOnService.GetTryOnByIdAsync(
+                userId,
+                id,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpGet("{id:long}/images/{imageType}")]
+        [ResponseCache(
+            NoStore = true,
+            Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> GetImage(
+            long id,
+            string imageType,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _tryOnService.GetImageAsync(
+                userId,
+                id,
+                imageType,
+                cancellationToken);
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+            return File(
+                result.ImageBytes,
+                result.ContentType);
+        }
+    }
+}

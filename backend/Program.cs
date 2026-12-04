@@ -5,6 +5,8 @@ using ecommerce_platform.Configurations;
 using ecommerce_platform.Data;
 using ecommerce_platform.Data.Seed;
 using ecommerce_platform.Domain.Entities;
+using ecommerce_platform.Features.AI.Interfaces;
+using ecommerce_platform.Features.AI.Services;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
 using ecommerce_platform.Features.Categories.Interfaces;
@@ -191,6 +193,18 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IShopService, ShopService>();
+            builder.Services.AddScoped<IPrivateImageStorageService, CloudinaryPrivateStorageService>();
+            builder.Services.AddScoped<IAIQuotaService, AIQuotaService>();
+            builder.Services.AddHttpClient("TryOnImages", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new HttpClientHandler
+                {
+                    AllowAutoRedirect = false
+                });
+            builder.Services.AddScoped<ITryOnService, TryOnService>();
 
             var app = builder.Build();
 
@@ -235,6 +249,7 @@ namespace ecommerce_platform
                     app.Configuration.GetValue<bool>("DemoData:Enabled"))
                 {
                     await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
+                    await DemoAIDataSeeder.SeedAsync(scope.ServiceProvider);
                 }
             }
 

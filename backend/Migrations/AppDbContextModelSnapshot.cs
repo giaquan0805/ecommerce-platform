@@ -1117,9 +1117,21 @@ namespace ecommerce_platform.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("InputImageHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("InputImagePublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("InputImageUrl")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("OutputImagePublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("OutputImageUrl")
                         .HasColumnType("text");

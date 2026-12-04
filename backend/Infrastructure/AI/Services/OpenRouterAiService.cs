@@ -1,10 +1,11 @@
-﻿using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text.Json;
-using ecommerce_platform.Configurations;
+﻿using ecommerce_platform.Configurations;
 using ecommerce_platform.Infrastructure.AI.Interfaces;
 using ecommerce_platform.Infrastructure.AI.Models;
 using Microsoft.Extensions.Options;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace ecommerce_platform.Infrastructure.AI.Services
 {
@@ -113,11 +114,36 @@ namespace ecommerce_platform.Infrastructure.AI.Services
 
                 if (!response.IsSuccessStatusCode)
                 {
+                    var outcome = response.StatusCode switch
+                    {
+                        HttpStatusCode.BadRequest
+                            => VirtualTryOnOutcome.Failed,
+
+                        HttpStatusCode.Unauthorized
+                            => VirtualTryOnOutcome.Failed,
+
+                        HttpStatusCode.Forbidden
+                            => VirtualTryOnOutcome.Failed,
+
+                        HttpStatusCode.PaymentRequired
+                            => VirtualTryOnOutcome.Failed,
+
+                        HttpStatusCode.TooManyRequests
+                            => VirtualTryOnOutcome.Failed,
+
+                        HttpStatusCode.RequestTimeout
+                            => VirtualTryOnOutcome.TimedOut,
+
+                        HttpStatusCode.GatewayTimeout
+                            => VirtualTryOnOutcome.TimedOut,
+
+                        _ => VirtualTryOnOutcome.Unknown
+                    };
                     _logger.LogWarning(
                         "OpenRouter request failed. StatusCode: {StatusCode}",
                         response.StatusCode);
 
-                    return Failed("AI provider could not process the request.");
+                    return Failed("AI request failed.", outcome);
                 }
 
                 var imageDataUrl =
@@ -141,7 +167,7 @@ namespace ecommerce_platform.Infrastructure.AI.Services
 
                 return new VirtualTryOnResult
                 {
-                    Success = true,
+                    Outcome = VirtualTryOnOutcome.Succeeded,
                     Message = "Virtual try-on completed successfully.",
                     ImageBytes = parsedImage.ImageBytes,
                     ImageExtension = parsedImage.Extension,
@@ -155,25 +181,25 @@ namespace ecommerce_platform.Infrastructure.AI.Services
             }
             catch (OperationCanceledException)
             {
-                _logger.LogWarning("OpenRouter request timed out.");
-
-                return Failed("AI request timed out.");
+                return Failed(
+                    "AI request timed out.",
+                    VirtualTryOnOutcome.TimedOut);
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogError(
-                    ex,
-                    "Failed to connect to OpenRouter.");
+                _logger.LogError(ex, "OpenRouter request failed.");
 
-                return Failed("Unable to connect to AI provider.");
+                return Failed(
+                    "Unable to connect to AI provider.",
+                    VirtualTryOnOutcome.Unknown);
             }
             catch (JsonException ex)
             {
-                _logger.LogError(
-                    ex,
-                    "Invalid OpenRouter response.");
+                _logger.LogError(ex, "Invalid OpenRouter response.");
 
-                return Failed("Invalid response from AI provider.");
+                return Failed(
+                    "Invalid AI response.",
+                    VirtualTryOnOutcome.Unknown);
             }
         }
 
@@ -334,13 +360,14 @@ namespace ecommerce_platform.Infrastructure.AI.Services
             return ".png";
         }
 
-        private VirtualTryOnResult Failed(string message)
+        private VirtualTryOnResult Failed(
+            string message,
+            VirtualTryOnOutcome outcome = VirtualTryOnOutcome.Unknown)
         {
             return new VirtualTryOnResult
             {
-                Success = false,
-                Message = message,
-                ModelName = _options.Model
+                Outcome = outcome,
+                Message = message
             };
         }
     }

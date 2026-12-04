@@ -111,6 +111,15 @@ namespace ecommerce_platform.Data.Configurations
                 .WithMany(u => u.TryOnRequests)
                 .HasForeignKey(r => r.ShopAIUsageId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(t => t.InputImagePublicId)
+                .HasMaxLength(255);
+
+            builder.Property(t => t.OutputImagePublicId)
+                .HasMaxLength(255);
+
+            builder.Property(t => t.InputImageHash)
+                .HasMaxLength(64);
         }
     }
 }
