@@ -206,6 +206,16 @@ namespace ecommerce_platform
                 });
             builder.Services.AddScoped<ITryOnService, TryOnService>();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowFrontend", policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
@@ -243,14 +253,6 @@ namespace ecommerce_platform
                         throw;
                     }
                 }
-
-                // Seed demo data
-                if (app.Environment.IsDevelopment() &&
-                    app.Configuration.GetValue<bool>("DemoData:Enabled"))
-                {
-                    await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
-                    await DemoAIDataSeeder.SeedAsync(scope.ServiceProvider);
-                }
             }
 
             // Configure the HTTP request pipeline.
@@ -269,6 +271,8 @@ namespace ecommerce_platform
             app.UseExceptionHandler();
 
             app.UseHttpsRedirection();
+
+            app.UseCors("AllowFrontend");
 
             app.UseAuthentication();
 
