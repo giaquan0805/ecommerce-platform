@@ -31,7 +31,6 @@
     <Folder Include="Features\Cart\" />
     <Folder Include="Features\Payments\" />
     <Folder Include="Features\Orders\" />
-    <Folder Include="Features\Users\DTOs\Addresses\" />
     <Folder Include="Features\Users\DTOs\Admin\" />
   </ItemGroup>
 
