@@ -20,6 +20,9 @@ namespace ecommerce_platform.Data.Configurations
                 .HasColumnType("text")
                 .IsRequired();
 
+            builder.Property(x => x.PublicId)
+                .HasMaxLength(255);
+
             builder.Property(i => i.ImageType)
                 .HasConversion<string>()
                 .HasMaxLength(30)

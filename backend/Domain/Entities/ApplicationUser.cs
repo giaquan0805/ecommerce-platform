@@ -32,5 +32,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public ICollection<AIPackagePayment> ConfirmedAIPackagePayments { get; set; } 
             = new List<AIPackagePayment>();
+
+        public ICollection<ProductReview> ProductReviews { get; set; }
+            = new List<ProductReview>();
     }
 }

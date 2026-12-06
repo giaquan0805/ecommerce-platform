@@ -38,9 +38,9 @@ namespace ecommerce_platform.Data.Configurations
                 .IsRequired();
 
             // Mỗi Shop chỉ có tối đa một gói Active
-            builder.HasIndex(s => s.ShopId)
+            builder.HasIndex(x => x.ShopId)
                 .IsUnique()
-                .HasFilter("\"Status\" = 'Active'");
+                .HasFilter("\"Status\" IN ('Active', 'PendingPayment')");
 
             // Ràng buộc dữ liệu
             builder.ToTable(t =>

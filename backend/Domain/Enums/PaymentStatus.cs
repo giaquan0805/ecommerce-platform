@@ -5,6 +5,8 @@
         Pending,
         Paid,
         Failed,
-        Cancelled
+        Cancelled,
+        PendingRefund,
+        Refunded
     }
 }

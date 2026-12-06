@@ -41,5 +41,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public ICollection<TryOnRequest> TryOnRequests { get; set; }
             = new List<TryOnRequest>();
+
+        public ICollection<ProductReview> Reviews { get; set; }
+            = new List<ProductReview>();
     }
 }

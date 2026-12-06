@@ -27,5 +27,8 @@ namespace ecommerce_platform.Domain.Entities
         public ShopAISubscription? Subscription { get; set; }
 
         public ApplicationUser? ConfirmedByUser { get; set; }
+
+        public ICollection<PaymentTransaction> PaymentTransactions { get; set; }
+            = new List<PaymentTransaction>();
     }
 }

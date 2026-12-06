@@ -21,6 +21,7 @@ namespace ecommerce_platform.Data
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductVariant> ProductVariants { get; set; }
         public DbSet<ProductImage> ProductImages { get; set; }
+        public DbSet<ProductReview> ProductReviews { get; set; }
 
         // Group 4: Cart & Orders
         public DbSet<Cart> Carts { get; set; }
@@ -40,6 +41,7 @@ namespace ecommerce_platform.Data
         // Group 6: Payments
         public DbSet<Payment> Payments { get; set; }
         public DbSet<AIPackagePayment> AIPackagePayments { get; set; }
+        public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

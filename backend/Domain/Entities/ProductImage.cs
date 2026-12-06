@@ -12,6 +12,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public string ImageUrl { get; set; } = string.Empty;
 
+        public string? PublicId { get; set; }
+
         public ProductImageType ImageType { get; set; }
             = ProductImageType.Gallery;
 

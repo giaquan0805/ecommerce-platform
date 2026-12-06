@@ -39,6 +39,7 @@ namespace ecommerce_platform.Data.Configurations
             builder.HasOne(h => h.ChangedByUser)
                 .WithMany(u => u.OrderStatusChanges)
                 .HasForeignKey(h => h.ChangedByUserId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Hỗ trợ truy vấn lịch sử theo đơn hàng
