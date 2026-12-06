@@ -195,6 +195,9 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IShopService, ShopService>();
             builder.Services.AddScoped<IPrivateImageStorageService, CloudinaryPrivateStorageService>();
             builder.Services.AddScoped<IAIQuotaService, AIQuotaService>();
+            builder.Services.AddScoped<ITryOnService, TryOnService>();
+            builder.Services.AddScoped<IUserAddressService, UserAddressService>();
+
             builder.Services.AddHttpClient("TryOnImages", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
@@ -204,7 +207,6 @@ namespace ecommerce_platform
                 {
                     AllowAutoRedirect = false
                 });
-            builder.Services.AddScoped<ITryOnService, TryOnService>();
 
             builder.Services.AddCors(options =>
             {
