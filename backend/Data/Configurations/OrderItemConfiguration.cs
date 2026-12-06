@@ -17,6 +17,9 @@ namespace ecommerce_platform.Data.Configurations
                 .HasMaxLength(200)
                 .IsRequired();
 
+            builder.Property(x => x.ProductImageUrl)
+                .HasColumnType("text");
+
             builder.Property(oi => oi.Sku)
                 .HasMaxLength(100)
                 .IsRequired();

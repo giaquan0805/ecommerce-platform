@@ -6,6 +6,7 @@
         Confirmed,
         Shipping,
         Completed,
-        Cancelled
+        Cancelled,
+        Delivered
     }
 }

@@ -49,6 +49,12 @@ namespace ecommerce_platform.Data.Configurations
                 .WithMany(u => u.Shops)
                 .HasForeignKey(s => s.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(x => x.LogoPublicId)
+                .HasMaxLength(255);
+
+            builder.Property(x => x.BannerPublicId)
+                .HasMaxLength(255);
         }
     }
 }

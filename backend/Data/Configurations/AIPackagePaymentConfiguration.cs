@@ -37,14 +37,9 @@ namespace ecommerce_platform.Data.Configurations
                 .IsUnique();
 
             // Không cho phép xác nhận trùng giao dịch ngân hàng
-            builder.HasIndex(p => p.TransactionReference)
+            builder.HasIndex(x => x.TransactionReference)
                 .IsUnique()
-                .HasFilter(
-                    """
-                    "Status" = 'Paid'
-                    AND "TransactionReference" IS NOT NULL
-                    """
-                );
+                .HasFilter("\"TransactionReference\" IS NOT NULL");
 
             // Không cho phép số tiền âm
             builder.ToTable(t =>
@@ -58,13 +53,12 @@ namespace ecommerce_platform.Data.Configurations
                     "CK_AIPackagePayments_StatusPaidAt",
                     """
                     (
-                        "Status" = 'Paid'
+                        "Status" IN ('Paid', 'PendingRefund', 'Refunded')
                         AND "PaidAt" IS NOT NULL
-                        AND "ConfirmedByUserId" IS NOT NULL
                     )
                     OR
                     (
-                        "Status" IN ('Pending', 'Rejected', 'Cancelled')
+                        "Status" IN ('Pending', 'Rejected', 'Cancelled', 'Failed')
                         AND "PaidAt" IS NULL
                     )
                     """
@@ -73,7 +67,7 @@ namespace ecommerce_platform.Data.Configurations
                 t.HasCheckConstraint(
                     "CK_AIPackagePayments_TransactionReference",
                     """
-                    "Status" <> 'Paid'
+                    "Status" NOT IN ('Paid', 'PendingRefund', 'Refunded')
                     OR "Amount" = 0
                     OR
                     (

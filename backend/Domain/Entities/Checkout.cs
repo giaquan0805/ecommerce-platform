@@ -28,5 +28,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public ICollection<Order> Orders { get; set; }
             = new List<Order>();
+
+        public ICollection<PaymentTransaction> PaymentTransactions { get; set; }
+            = new List<PaymentTransaction>();
     }
 }

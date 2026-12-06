@@ -11,6 +11,8 @@
         // Snapshot tại thời điểm đặt hàng
         public string ProductName { get; set; } = string.Empty;
 
+        public string? ProductImageUrl { get; set; }
+
         public string Sku { get; set; } = string.Empty;
 
         public string Size { get; set; } = string.Empty;
@@ -27,5 +29,7 @@
         public Order? Order { get; set; }
 
         public ProductVariant? Variant { get; set; }
+
+        public ProductReview? Review { get; set; }
     }
 }

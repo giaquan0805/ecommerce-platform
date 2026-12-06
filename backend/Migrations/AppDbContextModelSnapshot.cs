@@ -294,15 +294,15 @@ namespace ecommerce_platform.Migrations
 
                     b.HasIndex("TransactionReference")
                         .IsUnique()
-                        .HasFilter("\"Status\" = 'Paid'\r\nAND \"TransactionReference\" IS NOT NULL");
+                        .HasFilter("\"TransactionReference\" IS NOT NULL");
 
                     b.ToTable("AIPackagePayments", null, t =>
                         {
                             t.HasCheckConstraint("CK_AIPackagePayments_Amount", "\"Amount\" >= 0");
 
-                            t.HasCheckConstraint("CK_AIPackagePayments_StatusPaidAt", "(\r\n    \"Status\" = 'Paid'\r\n    AND \"PaidAt\" IS NOT NULL\r\n    AND \"ConfirmedByUserId\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"Status\" IN ('Pending', 'Rejected', 'Cancelled')\r\n    AND \"PaidAt\" IS NULL\r\n)");
+                            t.HasCheckConstraint("CK_AIPackagePayments_StatusPaidAt", "(\r\n    \"Status\" IN ('Paid', 'PendingRefund', 'Refunded')\r\n    AND \"PaidAt\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"Status\" IN ('Pending', 'Rejected', 'Cancelled', 'Failed')\r\n    AND \"PaidAt\" IS NULL\r\n)");
 
-                            t.HasCheckConstraint("CK_AIPackagePayments_TransactionReference", "\"Status\" <> 'Paid'\r\nOR \"Amount\" = 0\r\nOR\r\n(\r\n    \"TransactionReference\" IS NOT NULL\r\n    AND LENGTH(TRIM(\"TransactionReference\")) > 0\r\n)");
+                            t.HasCheckConstraint("CK_AIPackagePayments_TransactionReference", "\"Status\" NOT IN ('Paid', 'PendingRefund', 'Refunded')\r\nOR \"Amount\" = 0\r\nOR\r\n(\r\n    \"TransactionReference\" IS NOT NULL\r\n    AND LENGTH(TRIM(\"TransactionReference\")) > 0\r\n)");
                         });
                 });
 
@@ -611,6 +611,9 @@ namespace ecommerce_platform.Migrations
                     b.Property<long>("OrderId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ProductImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("ProductName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -668,7 +671,6 @@ namespace ecommerce_platform.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ChangedByUserId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("NewStatus")
@@ -736,7 +738,94 @@ namespace ecommerce_platform.Migrations
                         {
                             t.HasCheckConstraint("CK_Payments_Amount", "\"Amount\" >= 0");
 
-                            t.HasCheckConstraint("CK_Payments_StatusPaidAt", "(\r\n    \"Status\" = 'Paid'\r\n    AND \"PaidAt\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"Status\" IN ('Pending', 'Failed', 'Cancelled')\r\n    AND \"PaidAt\" IS NULL\r\n)");
+                            t.HasCheckConstraint("CK_Payments_StatusPaidAt", "(\r\n    \"Status\" IN ('Paid', 'PendingRefund', 'Refunded')\r\n    AND \"PaidAt\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"Status\" IN ('Pending', 'Failed', 'Cancelled')\r\n    AND \"PaidAt\" IS NULL\r\n)");
+                        });
+                });
+
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AIPackagePaymentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<long?>("CheckoutId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CheckoutUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("OrderCode")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PaymentLinkId")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AIPackagePaymentId")
+                        .IsUnique()
+                        .HasFilter("\"AIPackagePaymentId\" IS NOT NULL AND \"Status\" = 'Pending'");
+
+                    b.HasIndex("CheckoutId")
+                        .IsUnique()
+                        .HasFilter("\"CheckoutId\" IS NOT NULL AND \"Status\" = 'Pending'");
+
+                    b.HasIndex("OrderCode")
+                        .IsUnique();
+
+                    b.HasIndex("PaymentLinkId")
+                        .IsUnique()
+                        .HasFilter("\"PaymentLinkId\" IS NOT NULL");
+
+                    b.HasIndex("TransactionReference")
+                        .IsUnique()
+                        .HasFilter("\"TransactionReference\" IS NOT NULL");
+
+                    b.ToTable("PaymentTransactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentTransactions_Amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_OrderCode", "\"OrderCode\" > 0");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_PaymentTarget", "(\r\n    \"CheckoutId\" IS NOT NULL\r\n    AND \"AIPackagePaymentId\" IS NULL\r\n)\r\nOR\r\n(\r\n    \"CheckoutId\" IS NULL\r\n    AND \"AIPackagePaymentId\" IS NOT NULL\r\n)");
+
+                            t.HasCheckConstraint("CK_PaymentTransactions_StatusPaidAt", "(\r\n    \"Status\" = 'Paid'\r\n    AND \"PaidAt\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"Status\" IN ('Pending', 'Failed', 'Cancelled', 'Expired')\r\n    AND \"PaidAt\" IS NULL\r\n)");
                         });
                 });
 
@@ -834,6 +923,10 @@ namespace ecommerce_platform.Migrations
                     b.Property<long>("ProductId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("PublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<int>("SortOrder")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -852,6 +945,57 @@ namespace ecommerce_platform.Migrations
                     b.ToTable("ProductImages", null, t =>
                         {
                             t.HasCheckConstraint("CK_ProductImages_TryOnColor", "\"ImageType\" NOT IN ('TryOnFront', 'TryOnBack')\r\nOR\r\n(\r\n    \"Color\" IS NOT NULL\r\n    AND LENGTH(TRIM(\"Color\")) > 0\r\n)");
+                        });
+                });
+
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.ProductReview", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsHidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<long>("OrderItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderItemId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductId", "CreatedAt");
+
+                    b.ToTable("ProductReviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductReviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
                         });
                 });
 
@@ -923,6 +1067,10 @@ namespace ecommerce_platform.Migrations
                     b.Property<DateTime?>("ApprovedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("BannerPublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("BannerUrl")
                         .HasColumnType("text");
 
@@ -935,6 +1083,10 @@ namespace ecommerce_platform.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
+
+                    b.Property<string>("LogoPublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("LogoUrl")
                         .HasColumnType("text");
@@ -1027,7 +1179,7 @@ namespace ecommerce_platform.Migrations
 
                     b.HasIndex("ShopId")
                         .IsUnique()
-                        .HasFilter("\"Status\" = 'Active'");
+                        .HasFilter("\"Status\" IN ('Active', 'PendingPayment')");
 
                     b.ToTable("ShopAISubscriptions", null, t =>
                         {
@@ -1418,8 +1570,7 @@ namespace ecommerce_platform.Migrations
                     b.HasOne("ecommerce_platform.Domain.Entities.ApplicationUser", "ChangedByUser")
                         .WithMany("OrderStatusChanges")
                         .HasForeignKey("ChangedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ecommerce_platform.Domain.Entities.Order", "Order")
                         .WithMany("StatusHistories")
@@ -1441,6 +1592,23 @@ namespace ecommerce_platform.Migrations
                         .IsRequired();
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.HasOne("ecommerce_platform.Domain.Entities.AIPackagePayment", "AIPackagePayment")
+                        .WithMany("PaymentTransactions")
+                        .HasForeignKey("AIPackagePaymentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ecommerce_platform.Domain.Entities.Checkout", "Checkout")
+                        .WithMany("PaymentTransactions")
+                        .HasForeignKey("CheckoutId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AIPackagePayment");
+
+                    b.Navigation("Checkout");
                 });
 
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.Product", b =>
@@ -1471,6 +1639,33 @@ namespace ecommerce_platform.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.ProductReview", b =>
+                {
+                    b.HasOne("ecommerce_platform.Domain.Entities.OrderItem", "OrderItem")
+                        .WithOne("Review")
+                        .HasForeignKey("ecommerce_platform.Domain.Entities.ProductReview", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ecommerce_platform.Domain.Entities.Product", "Product")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ecommerce_platform.Domain.Entities.ApplicationUser", "User")
+                        .WithMany("ProductReviews")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrderItem");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.ProductVariant", b =>
@@ -1597,6 +1792,11 @@ namespace ecommerce_platform.Migrations
                     b.Navigation("Subscriptions");
                 });
 
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.AIPackagePayment", b =>
+                {
+                    b.Navigation("PaymentTransactions");
+                });
+
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("Addresses");
@@ -1608,6 +1808,8 @@ namespace ecommerce_platform.Migrations
                     b.Navigation("ConfirmedAIPackagePayments");
 
                     b.Navigation("OrderStatusChanges");
+
+                    b.Navigation("ProductReviews");
 
                     b.Navigation("Shops");
 
@@ -1629,6 +1831,8 @@ namespace ecommerce_platform.Migrations
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.Checkout", b =>
                 {
                     b.Navigation("Orders");
+
+                    b.Navigation("PaymentTransactions");
                 });
 
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.Order", b =>
@@ -1640,9 +1844,16 @@ namespace ecommerce_platform.Migrations
                     b.Navigation("StatusHistories");
                 });
 
+            modelBuilder.Entity("ecommerce_platform.Domain.Entities.OrderItem", b =>
+                {
+                    b.Navigation("Review");
+                });
+
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.Product", b =>
                 {
                     b.Navigation("Images");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("TryOnRequests");
 

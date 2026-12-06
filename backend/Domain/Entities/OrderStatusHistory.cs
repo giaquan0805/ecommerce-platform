@@ -12,7 +12,7 @@ namespace ecommerce_platform.Domain.Entities
 
         public OrderStatus NewStatus { get; set; }
 
-        public string ChangedByUserId { get; set; } = string.Empty;
+        public string? ChangedByUserId { get; set; }
 
         public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
 

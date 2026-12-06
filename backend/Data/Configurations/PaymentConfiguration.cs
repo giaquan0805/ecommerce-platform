@@ -45,16 +45,16 @@ namespace ecommerce_platform.Data.Configurations
                 t.HasCheckConstraint(
                     "CK_Payments_StatusPaidAt",
                     """
-                (
-                    "Status" = 'Paid'
-                    AND "PaidAt" IS NOT NULL
-                )
-                OR
-                (
-                    "Status" IN ('Pending', 'Failed', 'Cancelled')
-                    AND "PaidAt" IS NULL
-                )
-                """
+                    (
+                        "Status" IN ('Paid', 'PendingRefund', 'Refunded')
+                        AND "PaidAt" IS NOT NULL
+                    )
+                    OR
+                    (
+                        "Status" IN ('Pending', 'Failed', 'Cancelled')
+                        AND "PaidAt" IS NULL
+                    )
+                    """
                 );
             });
 

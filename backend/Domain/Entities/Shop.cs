@@ -16,7 +16,11 @@ namespace ecommerce_platform.Domain.Entities
 
         public string? LogoUrl { get; set; }
 
+        public string? LogoPublicId { get; set; }
+
         public string? BannerUrl { get; set; }
+
+        public string? BannerPublicId { get; set; }
 
         public ShopStatus Status { get; set; } = ShopStatus.Pending;
 
