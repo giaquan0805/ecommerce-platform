@@ -193,6 +193,8 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IShopService, ShopService>();
+            builder.Services.AddScoped<IShopOwnerService, ShopOwnerService>();
+            builder.Services.AddScoped<IAdminShopService, AdminShopService>();
             builder.Services.AddScoped<IPrivateImageStorageService, CloudinaryPrivateStorageService>();
             builder.Services.AddScoped<IAIQuotaService, AIQuotaService>();
             builder.Services.AddScoped<ITryOnService, TryOnService>();
