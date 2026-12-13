@@ -92,6 +92,7 @@ namespace ecommerce_platform.Features.AI.Services
                 .FirstOrDefaultAsync(p =>
                     p.Id == productId &&
                     p.Status == ProductStatus.Active &&
+                    !p.IsBlockedByAdmin &&
                     p.Shop!.Status == ShopStatus.Active &&
                     p.Category!.IsActive &&
                     p.Variants.Any(v =>

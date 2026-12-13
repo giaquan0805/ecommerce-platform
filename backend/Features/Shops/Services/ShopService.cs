@@ -38,6 +38,7 @@ namespace ecommerce_platform.Features.Shops.Services
 
                     ProductCount = s.Products.Count(p =>
                         p.Status == ProductStatus.Active &&
+                        !p.IsBlockedByAdmin &&
                         p.Category!.IsActive &&
                         p.Variants.Any(v =>
                             v.Status == ProductVariantStatus.Active))
@@ -62,6 +63,7 @@ namespace ecommerce_platform.Features.Shops.Services
 
                     ProductCount = s.Products.Count(p =>
                         p.Status == ProductStatus.Active &&
+                        !p.IsBlockedByAdmin &&
                         p.Category!.IsActive &&
                         p.Variants.Any(v =>
                             v.Status == ProductVariantStatus.Active))

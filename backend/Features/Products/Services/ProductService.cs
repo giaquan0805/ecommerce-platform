@@ -24,6 +24,7 @@ namespace ecommerce_platform.Features.Products.Services
                 .AsNoTracking()
                 .Where(p =>
                     p.Status == ProductStatus.Active &&
+                    !p.IsBlockedByAdmin &&
                     p.Shop!.Status == ShopStatus.Active &&
                     p.Category!.IsActive &&
                     p.Variants.Any(v =>

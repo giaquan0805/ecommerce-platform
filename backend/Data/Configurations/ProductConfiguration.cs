@@ -52,6 +52,32 @@ namespace ecommerce_platform.Data.Configurations
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(p => p.IsBlockedByAdmin)
+                .HasDefaultValue(false);
+
+            builder.Property(p => p.BlockReason)
+                .HasMaxLength(500);
+
+            builder.ToTable(t =>
+                t.HasCheckConstraint(
+                    "CK_Products_AdminBlock",
+                    """
+                    (
+                        "IsBlockedByAdmin" = TRUE
+                        AND "BlockReason" IS NOT NULL
+                        AND LENGTH(TRIM("BlockReason")) > 0
+                        AND "BlockedAt" IS NOT NULL
+                    )
+                    OR
+                    (
+                        "IsBlockedByAdmin" = FALSE
+                        AND "BlockReason" IS NULL
+                        AND "BlockedAt" IS NULL
+                    )
+                    """
+                )
+            );
         }
     }
 }
