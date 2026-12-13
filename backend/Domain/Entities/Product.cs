@@ -22,6 +22,12 @@ namespace ecommerce_platform.Domain.Entities
 
         public ProductStatus Status { get; set; } = ProductStatus.Draft;
 
+        public bool IsBlockedByAdmin { get; set; } = false;
+
+        public string? BlockReason { get; set; }
+
+        public DateTime? BlockedAt { get; set; }
+
         public bool IsTryOnEnabled { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

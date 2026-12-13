@@ -191,6 +191,10 @@ namespace ecommerce_platform
                     client.Timeout = TimeSpan.FromSeconds(150);
                 });
             builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ISellerProductService, SellerProductService>();
+            builder.Services.AddScoped<ISellerProductVariantService, SellerProductVariantService>();
+            builder.Services.AddScoped<ISellerProductImageService, SellerProductImageService>();
+            builder.Services.AddScoped<IAdminProductService, AdminProductService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IAdminCategoryService, AdminCategoryService>();
             builder.Services.AddScoped<IShopService, ShopService>();

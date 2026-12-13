@@ -17,7 +17,7 @@ namespace ecommerce_platform.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -837,6 +837,13 @@ namespace ecommerce_platform.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("BlockReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("BlockedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
@@ -849,6 +856,11 @@ namespace ecommerce_platform.Migrations
                     b.Property<string>("Gender")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<bool>("IsBlockedByAdmin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsTryOnEnabled")
                         .ValueGeneratedOnAdd()
@@ -887,7 +899,10 @@ namespace ecommerce_platform.Migrations
                     b.HasIndex("ShopId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_AdminBlock", "(\r\n    \"IsBlockedByAdmin\" = TRUE\r\n    AND \"BlockReason\" IS NOT NULL\r\n    AND LENGTH(TRIM(\"BlockReason\")) > 0\r\n    AND \"BlockedAt\" IS NOT NULL\r\n)\r\nOR\r\n(\r\n    \"IsBlockedByAdmin\" = FALSE\r\n    AND \"BlockReason\" IS NULL\r\n    AND \"BlockedAt\" IS NULL\r\n)");
+                        });
                 });
 
             modelBuilder.Entity("ecommerce_platform.Domain.Entities.ProductImage", b =>
