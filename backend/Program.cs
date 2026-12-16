@@ -9,6 +9,8 @@ using ecommerce_platform.Features.AI.Interfaces;
 using ecommerce_platform.Features.AI.Services;
 using ecommerce_platform.Features.Auth.Interfaces;
 using ecommerce_platform.Features.Auth.Services;
+using ecommerce_platform.Features.Cart.Interfaces;
+using ecommerce_platform.Features.Cart.Services;
 using ecommerce_platform.Features.Categories.Interfaces;
 using ecommerce_platform.Features.Categories.Services;
 using ecommerce_platform.Features.Products.Interfaces;
@@ -204,6 +206,7 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IAIQuotaService, AIQuotaService>();
             builder.Services.AddScoped<ITryOnService, TryOnService>();
             builder.Services.AddScoped<IUserAddressService, UserAddressService>();
+            builder.Services.AddScoped<ICartService, CartService>();
 
             builder.Services.AddHttpClient("TryOnImages", client =>
             {
