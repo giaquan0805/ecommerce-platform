@@ -30,7 +30,6 @@
   <ItemGroup>
     <Folder Include="Common\Middleware\" />
     <Folder Include="Features\Payments\" />
-    <Folder Include="Features\Orders\" />
     <Folder Include="Features\Users\DTOs\Admin\" />
   </ItemGroup>
 

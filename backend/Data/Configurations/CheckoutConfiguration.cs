@@ -38,6 +38,10 @@ namespace ecommerce_platform.Data.Configurations
             builder.HasIndex(c => c.IdempotencyKey)
                 .IsUnique();
 
+            builder.Property(c => c.RequestHash)
+                .HasMaxLength(64)
+                .IsRequired();
+
             // Tổng tiền không được âm
             builder.ToTable(t =>
                 t.HasCheckConstraint(
