@@ -17,6 +17,8 @@ using ecommerce_platform.Features.Checkout.Interfaces;
 using ecommerce_platform.Features.Checkout.Services;
 using ecommerce_platform.Features.Orders.Interfaces;
 using ecommerce_platform.Features.Orders.Services;
+using ecommerce_platform.Features.Payments.Interfaces;
+using ecommerce_platform.Features.Payments.Services;
 using ecommerce_platform.Features.Products.Interfaces;
 using ecommerce_platform.Features.Products.Services;
 using ecommerce_platform.Features.Shops.Interfaces;
@@ -214,6 +216,9 @@ namespace ecommerce_platform
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
             builder.Services.AddScoped<ICustomerOrderService, CustomerOrderService>();
             builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
+            builder.Services.AddScoped<ICustomerPaymentService, CustomerPaymentService>();
+            builder.Services.AddScoped<ISellerPaymentService, SellerPaymentService>();
+            builder.Services.AddScoped<IAdminPaymentService, AdminPaymentService>();
 
             builder.Services.AddHttpClient("TryOnImages", client =>
             {
