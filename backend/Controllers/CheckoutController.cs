@@ -1,0 +1,87 @@
+﻿using ecommerce_platform.Features.Checkout.DTOs;
+using ecommerce_platform.Features.Checkout.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
+namespace ecommerce_platform.Controllers
+{
+    [ApiController]
+    [Route("api/checkout")]
+    [Authorize]
+    public class CheckoutController : ControllerBase
+    {
+        private readonly ICheckoutService _checkoutService;
+
+        public CheckoutController(ICheckoutService checkoutService)
+        {
+            _checkoutService = checkoutService;
+        }
+
+        [HttpPost("preview")]
+        public async Task<IActionResult> Preview(
+            [FromBody] CheckoutPreviewRequest request,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _checkoutService.PreviewAsync(
+                userId,
+                request,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCheckout(
+            [FromBody] CreateCheckoutRequest request,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _checkoutService.CreateCheckoutAsync(
+                userId,
+                request,
+                cancellationToken);
+
+            return CreatedAtAction(
+                nameof(GetCheckoutById),
+                new { id = result.Id },
+                result);
+        }
+
+        [HttpGet("{id:long}")]
+        public async Task<IActionResult> GetCheckoutById(
+            long id,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _checkoutService.GetCheckoutByIdAsync(
+                userId,
+                id,
+                cancellationToken);
+
+            return Ok(result);
+        }
+    }
+}

@@ -104,13 +104,34 @@ namespace ecommerce_platform.Features.Shops.Services
                 await _context.Database.BeginTransactionAsync(
                     cancellationToken);
 
+            // 1. Lấy OwnerId, chưa khóa Shop
+            var ownerId = await _context.Shops
+                .AsNoTracking()
+                .Where(s => s.Id == id)
+                .Select(s => s.OwnerId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (ownerId == null)
+            {
+                throw new NotFoundException("Shop not found.");
+            }
+
+            // 2. Lock User trước
+            await LockUserAsync(ownerId, cancellationToken);
+
+            // 3. Lock Shop sau
             var shop = await LockShopAsync(id, cancellationToken);
+
+            // 4. Kiểm tra lại OwnerId sau khi Lock
+            if (shop.OwnerId != ownerId)
+            {
+                throw new ConflictException(
+                    "Shop owner has changed. Please try again.");
+            }
 
             EnsureShopStatus(shop, ShopStatus.Pending);
 
-            await LockUserAsync(shop.OwnerId, cancellationToken);
-
-            var owner = await _userManager.FindByIdAsync(shop.OwnerId);
+            var owner = await _userManager.FindByIdAsync(ownerId);
 
             if (owner == null)
             {
@@ -140,10 +161,12 @@ namespace ecommerce_platform.Features.Shops.Services
                 }
             }
 
+            var now = DateTime.UtcNow;
+
             shop.Status = ShopStatus.Active;
             shop.RejectionReason = null;
-            shop.ApprovedAt = DateTime.UtcNow;
-            shop.UpdatedAt = DateTime.UtcNow;
+            shop.ApprovedAt = now;
+            shop.UpdatedAt = now;
 
             await _context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

@@ -21,6 +21,8 @@ namespace ecommerce_platform.Domain.Entities
 
         public Guid IdempotencyKey { get; set; }
 
+        public string RequestHash { get; set; } = string.Empty;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigation Property

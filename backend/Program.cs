@@ -13,6 +13,10 @@ using ecommerce_platform.Features.Cart.Interfaces;
 using ecommerce_platform.Features.Cart.Services;
 using ecommerce_platform.Features.Categories.Interfaces;
 using ecommerce_platform.Features.Categories.Services;
+using ecommerce_platform.Features.Checkout.Interfaces;
+using ecommerce_platform.Features.Checkout.Services;
+using ecommerce_platform.Features.Orders.Interfaces;
+using ecommerce_platform.Features.Orders.Services;
 using ecommerce_platform.Features.Products.Interfaces;
 using ecommerce_platform.Features.Products.Services;
 using ecommerce_platform.Features.Shops.Interfaces;
@@ -207,6 +211,9 @@ namespace ecommerce_platform
             builder.Services.AddScoped<ITryOnService, TryOnService>();
             builder.Services.AddScoped<IUserAddressService, UserAddressService>();
             builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+            builder.Services.AddScoped<ICustomerOrderService, CustomerOrderService>();
+            builder.Services.AddScoped<ISellerOrderService, SellerOrderService>();
 
             builder.Services.AddHttpClient("TryOnImages", client =>
             {

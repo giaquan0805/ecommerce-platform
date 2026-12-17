@@ -7,5 +7,9 @@ namespace ecommerce_platform.Features.Products.DTOs.Seller
         [Required]
         [Range(0, int.MaxValue)]
         public int? StockQuantity { get; set; }
+
+        [Required]
+        [Range(0, int.MaxValue)]
+        public int? ExpectedStockQuantity { get; set; }
     }
 }

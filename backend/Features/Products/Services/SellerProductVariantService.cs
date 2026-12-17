@@ -230,6 +230,19 @@ namespace ecommerce_platform.Features.Products.Services
 
             ValidateStock(request.StockQuantity.Value);
 
+            if (!request.ExpectedStockQuantity.HasValue ||
+                request.ExpectedStockQuantity.Value < 0)
+            {
+                throw new BadRequestException(
+                    "Expected stock quantity is required.");
+            }
+
+            if (variant.StockQuantity != request.ExpectedStockQuantity.Value)
+            {
+                throw new ConflictException(
+                    "Stock quantity has changed. Please refresh and try again.");
+            }
+
             variant.StockQuantity = request.StockQuantity.Value;
             product.UpdatedAt = DateTime.UtcNow;
 
