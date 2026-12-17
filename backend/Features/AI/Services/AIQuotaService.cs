@@ -24,8 +24,20 @@ namespace ecommerce_platform.Features.AI.Services
                 await _context.Database.BeginTransactionAsync(
                     cancellationToken);
 
+            // 1. Lock shop
+            var shop = await LockShopAsync(
+                request.ShopId,
+                cancellationToken);
+
+            if (shop.Status != ShopStatus.Active)
+            {
+                throw new ConflictException(
+                    "Shop is currently unavailable.");
+            }
+
             var now = DateTime.UtcNow;
 
+            // 2. Reserve quota
             var affectedRows = await _context.ShopAIUsages
                 .Where(u =>
                     u.Id == request.ShopAIUsageId &&
@@ -34,7 +46,10 @@ namespace ecommerce_platform.Features.AI.Services
                         ShopAISubscriptionStatus.Active &&
                     u.Subscription.StartDate <= now &&
                     u.Subscription.EndDate > now &&
-                    u.UsedCount + u.ReservedCount <
+                    u.Subscription.Payment != null &&
+                    u.Subscription.Payment.Status ==
+                        AIPackagePaymentStatus.Paid &&
+                    (long)u.UsedCount + u.ReservedCount <
                         u.Subscription.TotalCredits)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(
@@ -51,6 +66,7 @@ namespace ecommerce_platform.Features.AI.Services
                     "Shop has no available AI credits.");
             }
 
+            // 3. Create try-on request
             request.Status = TryOnRequestStatus.Processing;
             request.QuotaStatus = AIQuotaStatus.Reserved;
 
@@ -60,8 +76,6 @@ namespace ecommerce_platform.Features.AI.Services
 
             await transaction.CommitAsync(cancellationToken);
 
-            // Không giữ Entity đã track vì các phương thức
-            // bên dưới sử dụng ExecuteUpdateAsync.
             _context.Entry(request).State = EntityState.Detached;
 
             return request.Id;
@@ -79,6 +93,10 @@ namespace ecommerce_platform.Features.AI.Services
 
             var request = await GetRequestAsync(
                 tryOnRequestId,
+                cancellationToken);
+
+            await LockShopAsync(
+                request.ShopId,
                 cancellationToken);
 
             if (request.QuotaStatus == AIQuotaStatus.Consumed)
@@ -128,6 +146,11 @@ namespace ecommerce_platform.Features.AI.Services
 
             EnsureUpdated(updatedUsage);
 
+            await SynchronizeSubscriptionStatusAsync(
+                request.ShopAIUsageId,
+                DateTime.UtcNow,
+                cancellationToken);
+
             await transaction.CommitAsync(cancellationToken);
         }
 
@@ -141,6 +164,15 @@ namespace ecommerce_platform.Features.AI.Services
                     cancellationToken);
 
             var request = await GetRequestAsync(
+                tryOnRequestId,
+                cancellationToken);
+
+            await LockShopAsync(
+                request.ShopId,
+                cancellationToken);
+
+            // Reload after acquiring the lock
+            request = await GetRequestAsync(
                 tryOnRequestId,
                 cancellationToken);
 
@@ -184,6 +216,11 @@ namespace ecommerce_platform.Features.AI.Services
                     cancellationToken);
 
             EnsureUpdated(updatedUsage);
+
+            await SynchronizeSubscriptionStatusAsync(
+                request.ShopAIUsageId,
+                DateTime.UtcNow,
+                cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);
         }
@@ -242,6 +279,64 @@ namespace ecommerce_platform.Features.AI.Services
                 throw new ConflictException(
                     "Invalid AI quota state or concurrent update.");
             }
+        }
+
+        private async Task<Shop> LockShopAsync(
+            long shopId,
+            CancellationToken cancellationToken)
+        {
+            var shops = await _context.Shops
+                .FromSqlInterpolated(
+                    $"""
+                    SELECT *
+                    FROM "Shops"
+                    WHERE "Id" = {shopId}
+                    FOR UPDATE
+                    """)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
+            var shop = shops.SingleOrDefault();
+
+            if (shop == null)
+            {
+                throw new NotFoundException("Shop not found.");
+            }
+
+            return shop;
+        }
+
+        private async Task SynchronizeSubscriptionStatusAsync(
+            long usageId,
+            DateTime now,
+            CancellationToken cancellationToken)
+        {
+            // Active -> Expired
+            await _context.ShopAISubscriptions
+                .Where(s =>
+                    s.Usage != null &&
+                    s.Usage.Id == usageId &&
+                    s.Status == ShopAISubscriptionStatus.Active &&
+                    s.EndDate <= now)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        s => s.Status,
+                        ShopAISubscriptionStatus.Expired),
+                    cancellationToken);
+
+            // Active -> Exhausted
+            await _context.ShopAISubscriptions
+                .Where(s =>
+                    s.Usage != null &&
+                    s.Usage.Id == usageId &&
+                    s.Status == ShopAISubscriptionStatus.Active &&
+                    s.EndDate > now &&
+                    s.Usage.UsedCount >= s.TotalCredits)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        s => s.Status,
+                        ShopAISubscriptionStatus.Exhausted),
+                    cancellationToken);
         }
     }
 }

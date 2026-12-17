@@ -225,6 +225,10 @@ namespace ecommerce_platform
             builder.Services.AddScoped<ICustomerReviewService, CustomerReviewService>();
             builder.Services.AddScoped<ISellerReviewService, SellerReviewService>();
             builder.Services.AddScoped<IAdminReviewService, AdminReviewService>();
+            builder.Services.AddScoped<IAIPackageService, AIPackageService>();
+            builder.Services.AddScoped<IAdminAIPackageService, AdminAIPackageService>();
+            builder.Services.AddScoped<ISellerAISubscriptionService, SellerAISubscriptionService>();
+            builder.Services.AddScoped<IAdminAISubscriptionService, AdminAISubscriptionService>();
 
             builder.Services.AddHttpClient("TryOnImages", client =>
             {
