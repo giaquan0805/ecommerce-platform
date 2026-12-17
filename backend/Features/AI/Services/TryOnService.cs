@@ -670,11 +670,16 @@ namespace ecommerce_platform.Features.AI.Services
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u =>
                     u.Subscription!.ShopId == shopId &&
+                    u.Subscription.Shop!.Status ==
+                        ShopStatus.Active &&
                     u.Subscription.Status ==
                         ShopAISubscriptionStatus.Active &&
                     u.Subscription.StartDate <= now &&
                     u.Subscription.EndDate > now &&
-                    u.UsedCount + u.ReservedCount <
+                    u.Subscription.Payment != null &&
+                    u.Subscription.Payment.Status ==
+                        AIPackagePaymentStatus.Paid &&
+                    (long)u.UsedCount + u.ReservedCount <
                         u.Subscription.TotalCredits,
                     cancellationToken);
 
