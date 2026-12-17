@@ -23,5 +23,9 @@
         public int Quantity { get; set; }
 
         public decimal TotalPrice { get; set; }
+
+        public long? ReviewId { get; set; }
+
+        public bool CanReview { get; set; }
     }
 }
