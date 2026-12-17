@@ -119,9 +119,23 @@ namespace ecommerce_platform.Features.Products.Services
                     CategoryId = p.CategoryId,
                     CategoryName = p.Category!.Name,
 
-                    IsTryOnEnabled = p.IsTryOnEnabled
-                })
-                .ToListAsync();
+                    IsTryOnEnabled = p.IsTryOnEnabled,
+
+                    AverageRating = p.Reviews
+                        .Where(r => !r.IsHidden)
+                        .Average(r => (double?)r.Rating) ?? 0,
+
+                    ReviewCount = p.Reviews
+                        .Count(r => !r.IsHidden), 
+                }).ToListAsync();
+
+            foreach (var product in products)
+            {
+                product.AverageRating = Math.Round(
+                    product.AverageRating,
+                    1,
+                    MidpointRounding.AwayFromZero);
+            }
 
             return new PagedResult<ProductListResponse>
             {
@@ -162,6 +176,13 @@ namespace ecommerce_platform.Features.Products.Services
 
                     IsTryOnEnabled = p.IsTryOnEnabled,
 
+                    AverageRating = p.Reviews
+                        .Where(r => !r.IsHidden)
+                        .Average(r => (double?)r.Rating) ?? 0,
+
+                                        ReviewCount = p.Reviews
+                        .Count(r => !r.IsHidden),
+
                     Variants = p.Variants
                         .Where(v => v.Status == ProductVariantStatus.Active)
                         .OrderBy(v => v.Id)
@@ -198,6 +219,11 @@ namespace ecommerce_platform.Features.Products.Services
             {
                 throw new NotFoundException("Product not found.");
             }
+
+            product.AverageRating = Math.Round(
+                product.AverageRating,
+                1,
+                MidpointRounding.AwayFromZero);
 
             return product;
         }

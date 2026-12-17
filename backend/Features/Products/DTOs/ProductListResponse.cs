@@ -18,5 +18,8 @@
         public string CategoryName { get; set; } = string.Empty;
 
         public bool IsTryOnEnabled { get; set; }
+
+        public double AverageRating { get; set; }
+        public int ReviewCount { get; set; }
     }
 }

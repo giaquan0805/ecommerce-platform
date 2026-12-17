@@ -131,6 +131,8 @@ namespace ecommerce_platform.Features.Orders.Services
                 .Include(o => o.Payment)
                 .Include(o => o.Items)
                     .ThenInclude(i => i.Variant)
+                .Include(o => o.Items)
+                    .ThenInclude(i => i.Review)
                 .Include(o => o.StatusHistories)
                 .AsSingleQuery()
                 .FirstOrDefaultAsync(
@@ -201,7 +203,10 @@ namespace ecommerce_platform.Features.Orders.Services
 
                         UnitPrice = i.UnitPrice,
                         Quantity = i.Quantity,
-                        TotalPrice = i.TotalPrice
+                        TotalPrice = i.TotalPrice,
+
+                        ReviewId = i.Review?.Id,
+                        CanReview = false
                     })
                     .ToList(),
 

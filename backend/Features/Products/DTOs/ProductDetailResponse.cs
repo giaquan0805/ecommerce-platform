@@ -21,6 +21,9 @@
 
         public bool IsTryOnEnabled { get; set; }
 
+        public double AverageRating { get; set; }
+        public int ReviewCount { get; set; }
+
         public List<ProductVariantResponse> Variants { get; set; } = [];
         public List<ProductImageResponse> Images { get; set; } = [];
     }
