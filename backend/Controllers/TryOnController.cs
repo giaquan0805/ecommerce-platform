@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
-using ecommerce_platform.Features.AI.DTOs;
+﻿using ecommerce_platform.Features.AI.DTOs;
 using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 
 namespace ecommerce_platform.Controllers
 {
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("TryOnPolicy")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
         public async Task<IActionResult> CreateTryOn(
