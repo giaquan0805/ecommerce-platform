@@ -16,6 +16,8 @@ using ecommerce_platform.Features.Categories.Interfaces;
 using ecommerce_platform.Features.Categories.Services;
 using ecommerce_platform.Features.Checkout.Interfaces;
 using ecommerce_platform.Features.Checkout.Services;
+using ecommerce_platform.Features.MixMatch.Interfaces;
+using ecommerce_platform.Features.MixMatch.Services;
 using ecommerce_platform.Features.Orders.Interfaces;
 using ecommerce_platform.Features.Orders.Services;
 using ecommerce_platform.Features.Payments.Interfaces;
@@ -234,6 +236,7 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IAdminAISubscriptionService, AdminAISubscriptionService>();
             builder.Services.AddScoped<IAdminAIModelService, AdminAIModelService>();
             builder.Services.AddScoped<TryOnImageCleanupService>();
+            builder.Services.AddScoped<IMixMatchService, MixMatchService>();
 
             builder.Services.AddHostedService<TryOnMaintenanceBackgroundService>();
             builder.Services.AddHttpClient("TryOnImages", client =>

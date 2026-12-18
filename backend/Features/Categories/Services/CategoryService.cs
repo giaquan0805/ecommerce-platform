@@ -26,7 +26,8 @@ namespace ecommerce_platform.Features.Categories.Services
                     Id = c.Id,
                     ParentId = c.ParentId,
                     Name = c.Name,
-                    Slug = c.Slug
+                    Slug = c.Slug,
+                    MixMatchGroup = c.MixMatchGroup
                 }).ToListAsync();
         }
     }

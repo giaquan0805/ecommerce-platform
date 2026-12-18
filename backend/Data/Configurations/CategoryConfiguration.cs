@@ -1,4 +1,5 @@
 ﻿using ecommerce_platform.Domain.Entities;
+using ecommerce_platform.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -30,6 +31,12 @@ namespace ecommerce_platform.Data.Configurations
                 .WithMany(c => c.Children)
                 .HasForeignKey(c => c.ParentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(c => c.MixMatchGroup)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .HasDefaultValue(MixMatchGroup.Unspecified)
+                .IsRequired();
         }
     }
 }

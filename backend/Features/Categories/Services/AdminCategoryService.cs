@@ -133,7 +133,8 @@ namespace ecommerce_platform.Features.Categories.Services
                 Name = name,
                 Slug = slug,
                 ParentId = request.ParentId,
-                IsActive = true
+                IsActive = true,
+                MixMatchGroup = request.MixMatchGroup
             };
 
             _context.Categories.Add(category);
@@ -174,6 +175,11 @@ namespace ecommerce_platform.Features.Categories.Services
 
             category.Name = request.Name.Trim();
             category.ParentId = request.ParentId;
+
+            if (request.MixMatchGroup.HasValue)
+            {
+                category.MixMatchGroup = request.MixMatchGroup.Value;
+            }
 
             await _context.SaveChangesAsync(cancellationToken);
 
@@ -411,7 +417,8 @@ namespace ecommerce_platform.Features.Categories.Services
                     : null,
                 IsActive = category.IsActive,
                 ChildrenCount = category.Children.Count(),
-                ProductCount = category.Products.Count()
+                ProductCount = category.Products.Count(),
+                MixMatchGroup = category.MixMatchGroup,
             };
     }
 }
