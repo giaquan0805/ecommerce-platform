@@ -1,4 +1,6 @@
-﻿namespace ecommerce_platform.Domain.Entities
+﻿using ecommerce_platform.Domain.Enums;
+
+namespace ecommerce_platform.Domain.Entities
 {
     public class Category
     {
@@ -20,5 +22,8 @@
 
         public ICollection<Product> Products { get; set; }
             = new List<Product>();
+
+        public MixMatchGroup MixMatchGroup { get; set; }
+            = MixMatchGroup.Unspecified;
     }
 }

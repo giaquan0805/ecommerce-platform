@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ecommerce_platform.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace ecommerce_platform.Features.Categories.DTOs.Admin
 {
@@ -10,5 +11,9 @@ namespace ecommerce_platform.Features.Categories.DTOs.Admin
 
         [Range(1, long.MaxValue)]
         public long? ParentId { get; set; }
+
+        [EnumDataType(typeof(MixMatchGroup))]
+        public MixMatchGroup MixMatchGroup { get; set; }
+            = MixMatchGroup.Unspecified;
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace ecommerce_platform.Features.Categories.DTOs.Admin
+﻿using ecommerce_platform.Domain.Enums;
+
+namespace ecommerce_platform.Features.Categories.DTOs.Admin
 {
     public class AdminCategoryResponse
     {
@@ -17,5 +19,7 @@
         public int ChildrenCount { get; set; }
 
         public int ProductCount { get; set; }
+
+        public MixMatchGroup MixMatchGroup { get; set; }
     }
 }

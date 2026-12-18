@@ -456,6 +456,13 @@ namespace ecommerce_platform.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<string>("MixMatchGroup")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("Unspecified");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
