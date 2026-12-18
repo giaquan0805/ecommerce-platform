@@ -370,9 +370,9 @@ namespace ecommerce_platform.Features.AI.Services
         }
 
         public async Task<TryOnResponse> CreateTryOnAsync(
-    string userId,
-    CreateTryOnRequest request,
-    CancellationToken cancellationToken = default)
+            string userId,
+            CreateTryOnRequest request,
+            CancellationToken cancellationToken = default)
         {
             // 1. Validate request
             await ValidateRequestAsync(
@@ -528,6 +528,14 @@ namespace ecommerce_platform.Features.AI.Services
                     "Unable to confirm reservation for {RequestKey}.",
                     request.RequestKey);
 
+                if (ex.InnerException is PostgresException postgresException &&
+                    postgresException.ConstraintName ==
+                        "UX_TryOnRequests_UserId_Processing")
+                {
+                    throw new ConflictException(
+                        "You already have a try-on request in progress.");
+                }
+
                 throw;
             }
 
@@ -577,11 +585,21 @@ namespace ecommerce_platform.Features.AI.Services
                                     "ecommerce-platform/ai/try-on/outputs",
                                     processingToken);
 
-                            await _quotaService.ConsumeAsync(
-                                tryOnRequestId,
-                                outputImage.Url,
-                                outputImage.PublicId,
-                                CancellationToken.None);
+                            try
+                            {
+                                await _quotaService.ConsumeAsync(
+                                    tryOnRequestId,
+                                    outputImage.Url,
+                                    outputImage.PublicId,
+                                    CancellationToken.None);
+                            }
+                            catch (ConflictException)
+                            {
+                                await TryDeletePrivateImageAsync(
+                                    outputImage.PublicId);
+
+                                throw;
+                            }
                         }
 
                         break;

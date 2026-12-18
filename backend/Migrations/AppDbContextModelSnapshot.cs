@@ -1363,6 +1363,11 @@ namespace ecommerce_platform.Migrations
 
                     b.HasIndex("ShopAIUsageId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TryOnRequests_UserId_Processing")
+                        .HasFilter("\"Status\" = 'Processing' AND \"QuotaStatus\" = 'Reserved'");
+
                     b.HasIndex("ShopId", "CreatedAt");
 
                     b.HasIndex("UserId", "CreatedAt");

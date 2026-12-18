@@ -23,5 +23,8 @@ namespace ecommerce_platform.Features.AI.Interfaces
             long tryOnRequestId,
             string errorMessage,
             CancellationToken cancellationToken = default);
+
+        Task<int> RecoverExpiredRequestsAsync(
+            CancellationToken cancellationToken = default);
     }
 }

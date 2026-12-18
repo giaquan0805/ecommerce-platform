@@ -5,6 +5,7 @@ using ecommerce_platform.Configurations;
 using ecommerce_platform.Data;
 using ecommerce_platform.Data.Seed;
 using ecommerce_platform.Domain.Entities;
+using ecommerce_platform.Features.AI.BackgroundServices;
 using ecommerce_platform.Features.AI.Interfaces;
 using ecommerce_platform.Features.AI.Services;
 using ecommerce_platform.Features.Auth.Interfaces;
@@ -37,6 +38,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 
 namespace ecommerce_platform
 {
@@ -229,7 +232,10 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IAdminAIPackageService, AdminAIPackageService>();
             builder.Services.AddScoped<ISellerAISubscriptionService, SellerAISubscriptionService>();
             builder.Services.AddScoped<IAdminAISubscriptionService, AdminAISubscriptionService>();
+            builder.Services.AddScoped<IAdminAIModelService, AdminAIModelService>();
+            builder.Services.AddScoped<TryOnImageCleanupService>();
 
+            builder.Services.AddHostedService<TryOnMaintenanceBackgroundService>();
             builder.Services.AddHttpClient("TryOnImages", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
@@ -248,6 +254,42 @@ namespace ecommerce_platform
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
+            });
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode =
+                    StatusCodes.Status429TooManyRequests;
+
+                options.AddPolicy("TryOnPolicy", context =>
+                {
+                    var userId = context.User.FindFirstValue(
+                        ClaimTypes.NameIdentifier);
+
+                    var partitionKey = userId
+                        ?? context.Connection.RemoteIpAddress?.ToString()
+                        ?? "anonymous";
+
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 5,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        });
+                });
+
+                options.OnRejected = async (context, cancellationToken) =>
+                {
+                    await context.HttpContext.Response.WriteAsJsonAsync(
+                        new
+                        {
+                            message = "Too many try-on requests. Please try again later."
+                        },
+                        cancellationToken);
+                };
             });
 
             var app = builder.Build();
@@ -311,6 +353,8 @@ namespace ecommerce_platform
             app.UseAuthentication();
 
             app.UseAuthorization();
+
+            app.UseRateLimiter();
 
             app.MapControllers();
 

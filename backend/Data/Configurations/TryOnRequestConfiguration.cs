@@ -63,6 +63,13 @@ namespace ecommerce_platform.Data.Configurations
                 r.CreatedAt
             });
 
+            builder.HasIndex(r => r.UserId)
+                .HasDatabaseName("UX_TryOnRequests_UserId_Processing")
+                .IsUnique()
+                .HasFilter(
+                    "\"Status\" = 'Processing' AND " +
+                    "\"QuotaStatus\" = 'Reserved'");
+
             builder.ToTable(t =>
             {
                 t.HasCheckConstraint(
