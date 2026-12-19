@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.Shops.DTOs.Admin;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.Shops.DTOs.Admin;
 using ecommerce_platform.Features.Shops.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminShopResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetShops(
             [FromQuery] AdminShopQueryParameters query,
             CancellationToken cancellationToken)
@@ -31,6 +33,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AdminShopResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetShopById(
             long id,
             CancellationToken cancellationToken)
@@ -43,6 +46,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/approve")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ApproveShop(
             long id,
             CancellationToken cancellationToken)
@@ -55,6 +59,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/reject")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RejectShop(
             long id,
             [FromBody] RejectShopRequest request,
@@ -69,6 +74,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/suspend")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> SuspendShop(
             long id,
             CancellationToken cancellationToken)
@@ -81,6 +87,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/restore")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RestoreShop(
             long id,
             CancellationToken cancellationToken)

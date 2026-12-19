@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.MixMatch.Interfaces;
+﻿using ecommerce_platform.Features.MixMatch.DTOs;
+using ecommerce_platform.Features.MixMatch.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace ecommerce_platform.Controllers
 
         [HttpGet("{productId:long}")]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(MixMatchResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetRecommendations(
             long productId,
             [FromQuery] long? variantId)

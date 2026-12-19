@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.AI.DTOs.Subscriptions.Admin;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.AI.DTOs.Subscriptions.Admin;
 using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminAISubscriptionResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetSubscriptions(
             [FromQuery] AdminAISubscriptionQueryParameters query)
         {
@@ -31,6 +33,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AdminAISubscriptionResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetSubscriptionById(
             long id)
         {
@@ -41,6 +44,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/confirm-payment")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ConfirmPayment(long id)
         {
             var adminId = User.FindFirstValue(
@@ -58,6 +62,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/reject-payment")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RejectPayment(
             long id,
             RejectAIPackagePaymentRequest request)

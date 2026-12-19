@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using ecommerce_platform.Common.Models;
+using System.Security.Claims;
 using ecommerce_platform.Features.Products.DTOs.Seller;
 using ecommerce_platform.Features.Products.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(SellerProductDetailResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateProduct(
             long shopId,
             [FromBody] CreateProductRequest request,
@@ -46,6 +48,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<SellerProductListResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetProducts(
             long shopId,
             [FromQuery] SellerProductQueryParameters query,
@@ -69,6 +72,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductDetailResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetProductById(
             long shopId,
             long id,
@@ -92,6 +96,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductDetailResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateProduct(
             long shopId,
             long id,
@@ -117,6 +122,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/publish")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> PublishProduct(
             long shopId,
             long id,
@@ -140,6 +146,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/unpublish")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> UnpublishProduct(
             long shopId,
             long id,
@@ -163,6 +170,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/archive")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ArchiveProduct(
             long shopId,
             long id,
@@ -186,6 +194,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/try-on/enable")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> EnableTryOn(
             long shopId,
             long id,
@@ -209,6 +218,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/try-on/disable")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DisableTryOn(
             long shopId,
             long id,

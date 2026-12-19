@@ -20,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(ShopOwnerResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateShop(
             [FromBody] CreateShopRequest request,
             CancellationToken cancellationToken)
@@ -43,6 +44,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("me")]
+        [ProducesResponseType(typeof(List<ShopOwnerResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetMyShops(
             CancellationToken cancellationToken)
         {
@@ -61,6 +63,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("me/{id:long}")]
+        [ProducesResponseType(typeof(ShopOwnerResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetMyShopById(
             long id,
             CancellationToken cancellationToken)
@@ -81,6 +84,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("me/{id:long}")]
+        [ProducesResponseType(typeof(ShopOwnerResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateShop(
             long id,
             [FromBody] UpdateShopRequest request,
@@ -105,6 +109,7 @@ namespace ecommerce_platform.Controllers
         [HttpPut("me/{id:long}/logo")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(3 * 1024 * 1024)]
+        [ProducesResponseType(typeof(ShopOwnerResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateLogo(
             long id,
             IFormFile file,
@@ -129,6 +134,7 @@ namespace ecommerce_platform.Controllers
         [HttpPut("me/{id:long}/banner")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
+        [ProducesResponseType(typeof(ShopOwnerResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateBanner(
             long id,
             IFormFile file,
@@ -151,6 +157,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("me/{id:long}/resubmit")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ResubmitShop(
             long id,
             CancellationToken cancellationToken)

@@ -20,6 +20,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminReviewResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<AdminReviewResponse>>> GetReviews(
             [FromQuery] AdminReviewQueryParameters query,
             CancellationToken cancellationToken)
@@ -32,6 +33,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpPatch("{id:long}/hide")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> HideReview(
             long id,
             CancellationToken cancellationToken)
@@ -44,6 +46,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpPatch("{id:long}/unhide")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> UnhideReview(
             long id,
             CancellationToken cancellationToken)

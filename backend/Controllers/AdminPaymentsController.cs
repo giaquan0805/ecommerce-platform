@@ -20,6 +20,7 @@ namespace ecommerce_platform.Features.Payments.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminPaymentListResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<AdminPaymentListResponse>>>
             GetPayments(
                 [FromQuery] AdminPaymentQueryParameters query,
@@ -33,6 +34,7 @@ namespace ecommerce_platform.Features.Payments.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AdminPaymentDetailResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<AdminPaymentDetailResponse>>
             GetPaymentById(
                 long id,

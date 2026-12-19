@@ -20,6 +20,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<ReviewResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<ReviewResponse>>> GetReviews(
             long productId,
             [FromQuery] ReviewQueryParameters query,
@@ -34,6 +35,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet("summary")]
+        [ProducesResponseType(typeof(ReviewSummaryResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<ReviewSummaryResponse>> GetReviewSummary(
             long productId,
             CancellationToken cancellationToken)

@@ -19,6 +19,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(CartResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCart(
             CancellationToken cancellationToken)
         {
@@ -38,6 +39,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost("items")]
+        [ProducesResponseType(typeof(CartResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> AddItem(
             [FromBody] AddCartItemRequest request,
             CancellationToken cancellationToken)
@@ -59,6 +61,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("items/{id:long}")]
+        [ProducesResponseType(typeof(CartResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateItem(
             long id,
             [FromBody] UpdateCartItemRequest request,
@@ -82,6 +85,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpDelete("items/{id:long}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> RemoveItem(
             long id,
             CancellationToken cancellationToken)
@@ -103,6 +107,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpDelete]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ClearCart(
             CancellationToken cancellationToken)
         {
@@ -122,6 +127,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost("items/bulk")]
+        [ProducesResponseType(typeof(CartResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> BulkAddItems(
             [FromBody] BulkAddCartItemsRequest request,
             CancellationToken cancellationToken)

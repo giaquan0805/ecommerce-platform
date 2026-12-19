@@ -19,6 +19,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost("preview")]
+        [ProducesResponseType(typeof(CheckoutPreviewResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> Preview(
             [FromBody] CheckoutPreviewRequest request,
             CancellationToken cancellationToken)
@@ -40,6 +41,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(CheckoutResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateCheckout(
             [FromBody] CreateCheckoutRequest request,
             CancellationToken cancellationToken)
@@ -64,6 +66,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(CheckoutResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCheckoutById(
             long id,
             CancellationToken cancellationToken)

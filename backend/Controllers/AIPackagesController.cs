@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.AI.Interfaces;
+﻿using ecommerce_platform.Features.AI.DTOs.Packages;
+using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(List<AIPackageResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetPackages()
         {
             var result = await _packageService.GetPackagesAsync();
@@ -26,6 +28,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AIPackageResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetPackageById(long id)
         {
             var result = await _packageService

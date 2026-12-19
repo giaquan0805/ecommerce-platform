@@ -18,17 +18,19 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost("register")]
+        [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> Register(RegisterRequest request)
         {
             await _authService.RegisterAsync(request);
 
-            return StatusCode(StatusCodes.Status201Created, new
+            return StatusCode(StatusCodes.Status201Created, new RegisterResponse
             {
                 Message = "Registration successful."
             });
         }
 
         [HttpPost("login")]
+        [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
         {
             var response = await _authService.LoginAsync(request);

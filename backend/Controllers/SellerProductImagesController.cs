@@ -22,6 +22,7 @@ namespace ecommerce_platform.Controllers
         [HttpPost]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
+        [ProducesResponseType(typeof(SellerProductImageResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> UploadImage(
             long shopId,
             long productId,
@@ -50,6 +51,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(List<SellerProductImageResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetImages(
             long shopId,
             long productId,
@@ -73,6 +75,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductImageResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetImageById(
             long shopId,
             long productId,
@@ -98,6 +101,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductImageResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateImage(
             long shopId,
             long productId,
@@ -125,6 +129,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/primary")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> SetPrimaryImage(
             long shopId,
             long productId,
@@ -150,6 +155,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpDelete("{id:long}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteImage(
             long shopId,
             long productId,

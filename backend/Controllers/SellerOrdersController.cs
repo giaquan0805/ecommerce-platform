@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.Orders.DTOs;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.Orders.DTOs;
 using ecommerce_platform.Features.Orders.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<OrderListResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetOrders(
             long shopId,
             [FromQuery] OrderQueryParameters query,
@@ -42,6 +44,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(OrderDetailResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetOrderById(
             long shopId,
             long id,
@@ -65,6 +68,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/confirm")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ConfirmOrder(
             long shopId,
             long id,
@@ -88,6 +92,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/ship")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ShipOrder(
             long shopId,
             long id,
@@ -111,6 +116,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/deliver")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeliverOrder(
             long shopId,
             long id,
@@ -134,6 +140,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/cancel")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> CancelOrder(
             long shopId,
             long id,
