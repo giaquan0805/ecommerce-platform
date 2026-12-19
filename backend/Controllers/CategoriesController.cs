@@ -18,6 +18,7 @@ namespace ecommerce_platform.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(List<CategoryResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<List<CategoryResponse>>> GetCategories()
         {
             var result = await _categoryService.GetCategoriesAsync();

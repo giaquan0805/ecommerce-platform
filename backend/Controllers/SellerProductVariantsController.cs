@@ -20,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(SellerProductVariantResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateVariant(
             long shopId,
             long productId,
@@ -48,6 +49,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(List<SellerProductVariantResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetVariants(
             long shopId,
             long productId,
@@ -71,6 +73,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductVariantResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetVariantById(
             long shopId,
             long productId,
@@ -96,6 +99,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(SellerProductVariantResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateVariant(
             long shopId,
             long productId,
@@ -123,6 +127,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/stock")]
+        [ProducesResponseType(typeof(SellerProductVariantResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateStock(
             long shopId,
             long productId,
@@ -150,6 +155,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/activate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ActivateVariant(
             long shopId,
             long productId,
@@ -175,6 +181,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/deactivate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeactivateVariant(
             long shopId,
             long productId,

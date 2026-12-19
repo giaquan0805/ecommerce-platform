@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.AI.DTOs.Subscriptions;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.AI.DTOs.Subscriptions;
 using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(AISubscriptionResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateSubscription(
             long shopId,
             CreateAISubscriptionRequest request)
@@ -47,6 +49,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("current")]
+        [ProducesResponseType(typeof(AISubscriptionResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCurrentSubscription(
             long shopId)
         {
@@ -68,6 +71,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AISubscriptionResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetSubscriptions(
             long shopId,
             [FromQuery] AISubscriptionQueryParameters query)
@@ -87,6 +91,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AISubscriptionResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetSubscriptionById(
             long shopId,
             long id)
@@ -106,6 +111,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/cancel")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> CancelSubscription(
             long shopId,
             long id)

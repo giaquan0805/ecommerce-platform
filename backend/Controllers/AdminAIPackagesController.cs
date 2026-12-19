@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.AI.DTOs.Packages.Admin;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.AI.DTOs.Packages.Admin;
 using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminAIPackageResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetPackages(
             [FromQuery] AdminAIPackageQueryParameters query)
         {
@@ -29,6 +31,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AdminAIPackageResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetPackageById(long id)
         {
             var result = await _packageService
@@ -38,6 +41,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(AdminAIPackageResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreatePackage(
             CreateAIPackageRequest request)
         {
@@ -51,6 +55,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(AdminAIPackageResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdatePackage(
             long id,
             UpdateAIPackageRequest request)
@@ -62,6 +67,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/activate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ActivatePackage(long id)
         {
             await _packageService.ActivatePackageAsync(id);
@@ -70,6 +76,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/deactivate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeactivatePackage(long id)
         {
             await _packageService.DeactivatePackageAsync(id);

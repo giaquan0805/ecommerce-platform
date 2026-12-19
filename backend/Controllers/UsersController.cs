@@ -19,6 +19,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("me")]
+        [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<UserProfileResponse>> GetProfile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -34,6 +35,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("me")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> UpdateProfile(UpdateProfileRequest request)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -49,6 +51,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("me/password")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -66,6 +69,7 @@ namespace ecommerce_platform.Controllers
         [HttpPut("me/avatar")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(3 * 1024 * 1024)]
+        [ProducesResponseType(typeof(AvatarResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<AvatarResponse>> UploadAvatar(
             IFormFile file,
             CancellationToken cancellationToken)
@@ -86,6 +90,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpDelete("me/avatar")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteAvatar()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

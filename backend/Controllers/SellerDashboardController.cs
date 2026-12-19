@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using ecommerce_platform.Features.Dashboard.DTOs;
+using System.Security.Claims;
 using ecommerce_platform.Features.Dashboard.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(SellerDashboardResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetDashboard(long shopId)
         {
             var userId = User.FindFirstValue(

@@ -21,6 +21,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<SellerReviewResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<SellerReviewResponse>>> GetReviews(
             long shopId,
             [FromQuery] SellerReviewQueryParameters query,

@@ -19,6 +19,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<ProductListResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<ProductListResponse>>>
             GetProducts([FromQuery] ProductQueryParameters query)
         {
@@ -28,6 +29,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(ProductDetailResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<ProductDetailResponse>> GetProductById(long id)
         {
             var result = await _productService.GetProductByIdAsync(id);

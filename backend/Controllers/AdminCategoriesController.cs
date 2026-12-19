@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.Categories.DTOs.Admin;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.Categories.DTOs.Admin;
 using ecommerce_platform.Features.Categories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<AdminCategoryResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCategories(
             [FromQuery] AdminCategoryQueryParameters query,
             CancellationToken cancellationToken)
@@ -30,6 +32,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(AdminCategoryResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCategoryById(
             long id,
             CancellationToken cancellationToken)
@@ -41,6 +44,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(AdminCategoryResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateCategory(
             [FromBody] CreateCategoryRequest request,
             CancellationToken cancellationToken)
@@ -55,6 +59,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(AdminCategoryResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateCategory(
             long id,
             [FromBody] UpdateCategoryRequest request,
@@ -67,6 +72,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/activate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ActivateCategory(
             long id,
             CancellationToken cancellationToken)
@@ -79,6 +85,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/deactivate")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeactivateCategory(
             long id,
             CancellationToken cancellationToken)

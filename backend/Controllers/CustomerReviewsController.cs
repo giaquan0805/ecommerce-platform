@@ -21,6 +21,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(CustomerReviewResponse), StatusCodes.Status201Created)]
         public async Task<ActionResult<CustomerReviewResponse>> CreateReview(
             [FromBody] CreateReviewRequest request,
             CancellationToken cancellationToken)
@@ -45,6 +46,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(CustomerReviewResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<CustomerReviewResponse>> UpdateReview(
             long id,
             [FromBody] UpdateReviewRequest request,
@@ -68,6 +70,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet("me")]
+        [ProducesResponseType(typeof(PagedResult<CustomerReviewResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<CustomerReviewResponse>>> GetReviews(
             [FromQuery] ReviewQueryParameters query,
             CancellationToken cancellationToken)
@@ -89,6 +92,7 @@ namespace ecommerce_platform.Features.Reviews.Controllers
         }
 
         [HttpGet("me/{id:long}")]
+        [ProducesResponseType(typeof(CustomerReviewResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<CustomerReviewResponse>> GetReviewById(
             long id,
             CancellationToken cancellationToken)

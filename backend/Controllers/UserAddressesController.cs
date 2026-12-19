@@ -20,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(List<UserAddressResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAddresses(
             CancellationToken cancellationToken)
         {
@@ -37,6 +38,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(UserAddressResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAddressById(
             long id,
             CancellationToken cancellationToken)
@@ -55,6 +57,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(UserAddressResponse), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateAddress(
             [FromBody] CreateUserAddressRequest request,
             CancellationToken cancellationToken)
@@ -76,6 +79,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPut("{id:long}")]
+        [ProducesResponseType(typeof(UserAddressResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateAddress(
             long id,
             [FromBody] UpdateUserAddressRequest request,
@@ -95,6 +99,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpDelete("{id:long}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteAddress(
             long id,
             CancellationToken cancellationToken)
@@ -113,6 +118,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/default")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> SetDefaultAddress(
             long id,
             CancellationToken cancellationToken)

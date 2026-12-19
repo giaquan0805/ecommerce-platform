@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.Orders.DTOs;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.Orders.DTOs;
 using ecommerce_platform.Features.Orders.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<OrderListResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetOrders(
             [FromQuery] OrderQueryParameters query,
             CancellationToken cancellationToken)
@@ -40,6 +42,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(OrderDetailResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetOrderById(
             long id,
             CancellationToken cancellationToken)
@@ -61,6 +64,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/cancel")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> CancelOrder(
             long id,
             [FromBody] CancelOrderRequest request,
@@ -84,6 +88,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpPatch("{id:long}/complete")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> CompleteOrder(
             long id,
             CancellationToken cancellationToken)

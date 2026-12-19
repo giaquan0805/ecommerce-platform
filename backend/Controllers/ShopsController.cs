@@ -18,6 +18,7 @@ namespace ecommerce_platform.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(List<ShopListResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<List<ShopListResponse>>> GetShops()
         {
             var result = await _shopService.GetShopsAsync();
@@ -27,6 +28,7 @@ namespace ecommerce_platform.Controllers
 
         [HttpGet("{id:long}")]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(ShopDetailResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<ShopDetailResponse>> GetShopById(long id)
         {
             var result = await _shopService.GetShopByIdAsync(id);

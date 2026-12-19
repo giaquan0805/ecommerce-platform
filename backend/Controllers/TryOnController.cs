@@ -1,4 +1,5 @@
-﻿using ecommerce_platform.Features.AI.DTOs;
+﻿using ecommerce_platform.Common.Models;
+using ecommerce_platform.Features.AI.DTOs;
 using ecommerce_platform.Features.AI.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,6 +24,7 @@ namespace ecommerce_platform.Controllers
         [EnableRateLimiting("TryOnPolicy")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
+        [ProducesResponseType(typeof(TryOnResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> CreateTryOn(
             [FromForm] CreateTryOnRequest request,
             CancellationToken cancellationToken)
@@ -44,6 +46,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("availability")]
+        [ProducesResponseType(typeof(TryOnAvailabilityResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> CheckAvailability(
             [FromQuery] long productId,
             [FromQuery] string selectedColor,
@@ -58,6 +61,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("history")]
+        [ProducesResponseType(typeof(PagedResult<TryOnHistoryResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetHistory(
             [FromQuery] TryOnHistoryQueryParameters query,
             CancellationToken cancellationToken)
@@ -79,6 +83,7 @@ namespace ecommerce_platform.Controllers
         }
 
         [HttpGet("{id:long}")]
+        [ProducesResponseType(typeof(TryOnResponse), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetTryOnById(
             long id,
             CancellationToken cancellationToken)
@@ -103,6 +108,7 @@ namespace ecommerce_platform.Controllers
         [ResponseCache(
             NoStore = true,
             Location = ResponseCacheLocation.None)]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")]
         public async Task<IActionResult> GetImage(
             long id,
             string imageType,

@@ -172,6 +172,12 @@ namespace ecommerce_platform.Features.AI.Services
                     "Invalid garment image URL.");
             }
 
+            using var timeoutCts =
+                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(30));
+
+            cancellationToken = timeoutCts.Token;
+
             var client = _httpClientFactory.CreateClient("TryOnImages");
 
             using var response = await client.GetAsync(
@@ -517,17 +523,6 @@ namespace ecommerce_platform.Features.AI.Services
                     return MapToResponse(existing);
                 }
 
-                throw;
-            }
-            catch (Exception ex)
-            {
-                // Không xóa ảnh ngay vì chưa chắc
-                // transaction đã commit hay rollback.
-                _logger.LogError(
-                    ex,
-                    "Unable to confirm reservation for {RequestKey}.",
-                    request.RequestKey);
-
                 if (ex.InnerException is PostgresException postgresException &&
                     postgresException.ConstraintName ==
                         "UX_TryOnRequests_UserId_Processing")
@@ -535,6 +530,15 @@ namespace ecommerce_platform.Features.AI.Services
                     throw new ConflictException(
                         "You already have a try-on request in progress.");
                 }
+
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Unable to confirm reservation for {RequestKey}.",
+                    request.RequestKey);
 
                 throw;
             }
