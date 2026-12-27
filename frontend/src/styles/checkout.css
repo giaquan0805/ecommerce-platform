@@ -1,0 +1,215 @@
+.checkout-page h3 {
+	font-size: 24px;
+	font-weight: 600;
+	color: var(--fashion-primary-dark);
+}
+
+/* Checkout sections */
+
+.checkout-section {
+	background-color: #fff;
+	padding: 24px;
+	margin-top: 16px;
+	border-radius: 8px;
+}
+
+.checkout-section h5 {
+	margin-bottom: 20px;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--fashion-primary-dark);
+}
+
+/* Address */
+
+.checkout-address {
+	border-top: 4px solid var(--fashion-primary);
+}
+
+.checkout-address h5 i {
+	color: var(--fashion-primary);
+}
+
+.checkout-page .form-control:focus,
+.checkout-page .form-select:focus {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.15);
+}
+
+.checkout-page .form-check-input:checked {
+	background-color: var(--fashion-primary);
+	border-color: var(--fashion-primary);
+}
+
+.checkout-page .form-check-input:focus {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.15);
+}
+
+/* Shop and products */
+
+.checkout-shop-name {
+	padding-bottom: 16px;
+	border-bottom: 1px solid #eeeeee;
+	margin-bottom: 0 !important;
+}
+
+.checkout-shop-name i {
+	color: var(--fashion-primary);
+}
+
+.checkout-item {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 16px 0;
+	border-bottom: 1px solid #eeeeee;
+}
+
+.checkout-item img {
+	width: 80px;
+	height: 100px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.checkout-item__info {
+	min-width: 0;
+}
+
+.checkout-item-price {
+	color: var(--fashion-primary);
+	font-weight: 600;
+	font-size: 16px;
+}
+
+/* Payment method */
+
+.checkout-payment-option {
+	display: flex;
+	align-items: center;
+	padding: 16px 20px;
+	border: 1px solid var(--fashion-primary);
+	border-radius: 6px;
+	background-color: var(--fashion-primary-light);
+	color: var(--fashion-primary);
+	font-weight: 500;
+}
+
+.checkout-payment-option .form-check {
+	margin-bottom: 0;
+}
+
+/* Order summary */
+
+.checkout-summary {
+	text-align: right;
+}
+
+.checkout-summary h5 {
+	text-align: left;
+}
+
+.checkout-summary__row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 0;
+}
+
+.checkout-summary__row span {
+	color: #777;
+}
+
+.checkout-summary__row strong {
+	font-weight: 500;
+}
+
+.checkout-summary__total {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 20px 0;
+	margin-top: 10px;
+	border-top: 1px solid #eeeeee;
+}
+
+.checkout-summary__total > span {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.checkout-total {
+	color: var(--fashion-primary);
+	font-weight: 700;
+	font-size: 28px;
+}
+
+/* Outline button */
+
+.btn.checkout-outline-btn {
+	--bs-btn-color: var(--fashion-primary);
+	--bs-btn-border-color: var(--fashion-primary);
+
+	--bs-btn-hover-color: #fff;
+	--bs-btn-hover-bg: var(--fashion-primary);
+	--bs-btn-hover-border-color: var(--fashion-primary);
+
+	--bs-btn-active-color: #fff;
+	--bs-btn-active-bg: var(--fashion-primary-dark);
+	--bs-btn-active-border-color: var(--fashion-primary-dark);
+
+	--bs-btn-disabled-color: var(--fashion-primary);
+	--bs-btn-disabled-border-color: var(--fashion-primary);
+
+	--bs-btn-focus-shadow-rgb: 0, 107, 79;
+}
+
+/* Submit button */
+
+.btn.checkout-submit {
+	--bs-btn-color: #fff;
+	--bs-btn-bg: var(--fashion-primary);
+	--bs-btn-border-color: var(--fashion-primary);
+
+	--bs-btn-hover-color: #fff;
+	--bs-btn-hover-bg: var(--fashion-primary-hover);
+	--bs-btn-hover-border-color: var(--fashion-primary-hover);
+
+	--bs-btn-active-color: #fff;
+	--bs-btn-active-bg: var(--fashion-primary-dark);
+	--bs-btn-active-border-color: var(--fashion-primary-dark);
+
+	--bs-btn-disabled-color: #fff;
+	--bs-btn-disabled-bg: var(--fashion-primary);
+	--bs-btn-disabled-border-color: var(--fashion-primary);
+
+	--bs-btn-focus-shadow-rgb: 0, 107, 79;
+
+	min-width: 180px;
+	padding: 12px 30px;
+	font-weight: 500;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+	.checkout-section {
+		padding: 16px;
+	}
+
+	.checkout-item {
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+
+	.checkout-total {
+		font-size: 22px;
+	}
+
+	.checkout-summary .checkout-submit {
+		width: 100%;
+	}
+}

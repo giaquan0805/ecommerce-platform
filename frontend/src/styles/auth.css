@@ -1,0 +1,128 @@
+.auth-page {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-top: 40px;
+	padding-bottom: 40px;
+}
+
+.auth-card {
+	width: 100%;
+	max-width: 450px;
+	padding: 20px;
+	border: none;
+	border-radius: 8px;
+	box-shadow: 0 2px 12px #00000012;
+}
+
+.auth-title {
+	font-size: 24px;
+	font-weight: 600;
+	text-align: center;
+	margin-bottom: 24px;
+}
+
+.auth-submit {
+	background-color: #e85d2a;
+	border-color: #e85d2a;
+	padding: 10px;
+}
+
+.auth-submit:hover,
+.auth-submit:focus,
+.auth-submit:active,
+.auth-submit:disabled {
+	background-color: #d54b20;
+	border-color: #d54b20;
+}
+
+.auth-card a {
+	color: #e85d2a;
+	text-decoration: none;
+}
+
+.auth-error {
+	white-space: pre-line;
+}
+
+/* Authentication theme */
+
+.auth-card .auth-title {
+	color: var(--fashion-primary-dark);
+}
+
+.auth-card .auth-submit {
+	background: var(--fashion-primary-gradient);
+	border-color: var(--fashion-primary);
+	color: #fff;
+	font-weight: 500;
+}
+
+.auth-card .auth-submit:hover,
+.auth-card .auth-submit:focus-visible,
+.auth-card .auth-submit:active {
+	background: var(--fashion-primary-hover);
+	border-color: var(--fashion-primary-hover);
+	color: #fff;
+}
+
+.auth-card .auth-submit:disabled {
+	background: var(--fashion-primary);
+	border-color: var(--fashion-primary);
+	opacity: 0.7;
+}
+
+.auth-card a {
+	color: var(--fashion-primary);
+	text-decoration: none;
+}
+
+.auth-card a:hover {
+	color: var(--fashion-primary-dark);
+	text-decoration: underline;
+}
+
+.auth-card .form-control:focus {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.15);
+}
+
+.auth-card .auth-submit:focus-visible {
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.25);
+}
+
+/* Show / Hide Password */
+
+.auth-password-field {
+	position: relative;
+}
+
+.auth-password-field .form-control {
+	padding-right: 42px;
+}
+
+.auth-password-toggle {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	transform: translateY(-50%);
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 4px;
+	border: none;
+	background: transparent;
+	color: #777;
+	cursor: pointer;
+}
+
+.auth-password-toggle:hover {
+	color: #006b4f;
+}
+
+.auth-password-toggle:focus-visible {
+	outline: 2px solid #006b4f;
+	border-radius: 4px;
+}
