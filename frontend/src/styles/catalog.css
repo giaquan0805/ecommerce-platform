@@ -1,0 +1,250 @@
+/* Section */
+
+.section-title {
+	font-size: 18px;
+	font-weight: 600;
+	margin-bottom: 20px;
+}
+
+/* Category */
+
+.main-category {
+	background-color: white;
+	margin: 24px 0;
+	padding: 20px;
+	border-radius: 6px;
+}
+
+.category-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+	gap: 12px;
+}
+
+.category-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 145px;
+	padding: 12px 8px;
+	text-align: center;
+	text-decoration: none;
+	color: #333333;
+	border: 1px solid #eeeeee;
+	border-radius: 6px;
+	transition:
+		border-color 0.2s,
+		background-color 0.2s;
+}
+.category-item:hover {
+	border-color: var(--fashion-primary);
+	color: var(--fashion-primary);
+}
+
+.category-image {
+	width: 75px;
+	height: 75px;
+	object-fit: contain;
+}
+
+.category-image-placeholder {
+	width: 75px;
+	height: 75px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background-color: #f6f6f6;
+	color: var(--fashion-primary);
+}
+
+/* Product list */
+
+.product-section {
+	margin: 24px 0;
+}
+
+.product-grid {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.product-card {
+	display: block;
+	text-decoration: none;
+	color: #333333;
+	background-color: white;
+	border: 1px solid #eeeeee;
+	border-radius: 8px;
+	overflow: hidden;
+	transition:
+		box-shadow 0.2s,
+		border-color 0.2s,
+		transform 0.2s;
+}
+
+.category-item span {
+	font-size: 14px;
+	line-height: 20px;
+	min-height: 40px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.category-item:hover {
+	border-color: var(--fashion-primary);
+	background-color: #f8fcfa;
+	color: var(--fashion-primary);
+}
+
+.product-card:hover {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 4px 14px rgba(0, 107, 79, 0.12);
+	transform: translateY(-3px);
+}
+
+.product-card__image-wrapper {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	background-color: #f5f5f5;
+}
+
+.product-card__image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.product-card__placeholder {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	color: #999999;
+}
+
+.product-card__try-on {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background-color: var(--fashion-primary);
+	color: white;
+	font-size: 12px;
+}
+
+.product-card__content {
+	padding: 12px;
+}
+
+.product-card__name {
+	font-size: 14px;
+	line-height: 1.5;
+	height: 42px;
+	overflow: hidden;
+}
+
+.product-card__price {
+	font-size: 17px;
+	color: var(--fashion-primary);
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.product-card__rating {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+}
+
+.product-card__shop {
+	margin-top: 8px;
+	color: #888888;
+	font-size: 12px;
+}
+
+.product-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	margin: 24px 0;
+}
+
+@media (max-width: 992px) {
+	.product-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 576px) {
+	.product-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Product list header */
+
+.product-list-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.product-list-count {
+	font-size: 13px;
+	color: #777;
+}
+
+/* Catalog page */
+
+.catalog-breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+	color: #666;
+}
+
+.catalog-breadcrumb a {
+	color: var(--fashion-primary);
+	text-decoration: none;
+}
+
+.catalog-breadcrumb i {
+	font-size: 11px;
+}
+
+.catalog-page .product-list-header {
+	background-color: #fff;
+	padding: 18px 20px;
+	border-radius: 6px;
+	border-bottom: 3px solid var(--fashion-primary);
+}
+
+.catalog-page .section-title {
+	color: var(--fashion-primary-dark);
+	overflow-wrap: anywhere;
+}
+
+/* Empty products */
+
+.product-list-empty {
+	padding: 60px 20px;
+	background-color: #fff;
+	border-radius: 8px;
+	text-align: center;
+}
+
+.product-list-empty i {
+	font-size: 48px;
+	color: #9ab4a8;
+}

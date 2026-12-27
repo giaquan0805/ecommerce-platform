@@ -1,0 +1,222 @@
+/* Account layout */
+
+.account-layout {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	align-items: start;
+	gap: 24px;
+	min-height: 65vh;
+}
+
+.account-sidebar {
+	background-color: #fff;
+	border: 1px solid #e8e8e8;
+	border-radius: 8px;
+	padding: 20px 14px;
+}
+
+.account-content {
+	min-width: 0;
+}
+
+/* User information */
+
+.account-user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 6px 20px;
+	border-bottom: 1px solid #eeeeee;
+}
+
+.account-user__avatar {
+	width: 48px;
+	height: 48px;
+	flex-shrink: 0;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.account-user__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--fashion-primary-light);
+	color: var(--fashion-primary);
+	font-size: 26px;
+}
+
+.account-user__info {
+	min-width: 0;
+}
+
+.account-user__name {
+	font-size: 14px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.account-user__edit {
+	font-size: 13px;
+	color: #777;
+	text-decoration: none;
+}
+
+.account-user__edit:hover {
+	color: var(--fashion-primary);
+}
+
+/* Account navigation */
+
+.account-menu {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding-top: 20px;
+}
+
+.account-menu__title {
+	padding: 0 10px;
+	margin-bottom: 10px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.account-menu__link {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 12px;
+	border-radius: 6px;
+	font-size: 14px;
+	color: #444;
+	text-decoration: none;
+	transition:
+		background-color 0.2s,
+		color 0.2s;
+}
+
+.account-menu__link i {
+	font-size: 17px;
+}
+
+.account-menu__link:hover,
+.account-menu__link.active {
+	background-color: var(--fashion-primary-light);
+	color: var(--fashion-primary);
+}
+
+.account-menu__link.active {
+	font-weight: 600;
+}
+
+/* Account content */
+
+.account-content h4,
+.account-content h5 {
+	color: var(--fashion-primary-dark);
+	font-weight: 600;
+}
+
+.account-content .form-control:focus {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.15);
+}
+
+/* Primary action buttons */
+
+.btn.account-primary-btn {
+	--bs-btn-color: #fff;
+	--bs-btn-bg: var(--fashion-primary);
+	--bs-btn-border-color: var(--fashion-primary);
+
+	--bs-btn-hover-color: #fff;
+	--bs-btn-hover-bg: var(--fashion-primary-hover);
+	--bs-btn-hover-border-color: var(--fashion-primary-hover);
+
+	--bs-btn-active-color: #fff;
+	--bs-btn-active-bg: var(--fashion-primary-dark);
+	--bs-btn-active-border-color: var(--fashion-primary-dark);
+
+	--bs-btn-disabled-color: #fff;
+	--bs-btn-disabled-bg: var(--fashion-primary);
+	--bs-btn-disabled-border-color: var(--fashion-primary);
+
+	--bs-btn-focus-shadow-rgb: 0, 107, 79;
+}
+
+/* Orders inside account layout */
+
+.account-content > .container {
+	width: 100%;
+	max-width: none;
+	padding: 0 !important;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+	.account-layout {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+}
+
+/* Outline buttons */
+
+.btn.account-outline-btn {
+	--bs-btn-color: var(--fashion-primary);
+	--bs-btn-border-color: var(--fashion-primary);
+
+	--bs-btn-hover-color: #fff;
+	--bs-btn-hover-bg: var(--fashion-primary);
+	--bs-btn-hover-border-color: var(--fashion-primary);
+
+	--bs-btn-active-color: #fff;
+	--bs-btn-active-bg: var(--fashion-primary-dark);
+	--bs-btn-active-border-color: var(--fashion-primary-dark);
+
+	--bs-btn-disabled-color: var(--fashion-primary);
+	--bs-btn-disabled-border-color: var(--fashion-primary);
+
+	--bs-btn-focus-shadow-rgb: 0, 107, 79;
+}
+
+/* Address page */
+
+.address-default-badge {
+	display: inline-block;
+	padding: 4px 9px;
+	border: 1px solid var(--fashion-primary);
+	border-radius: 4px;
+	background-color: var(--fashion-primary-light);
+	color: var(--fashion-primary);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.account-content .address-update-btn {
+	color: var(--fashion-primary);
+}
+
+.account-content .address-update-btn:hover {
+	color: var(--fashion-primary-dark);
+	text-decoration: underline !important;
+}
+
+/* Address modal */
+
+.account-address-modal .modal-title {
+	color: var(--fashion-primary-dark);
+	font-weight: 600;
+}
+
+.account-address-modal .form-control:focus {
+	border-color: var(--fashion-primary);
+	box-shadow: 0 0 0 0.2rem rgba(0, 107, 79, 0.15);
+}
+
+.account-address-modal .form-check-input:checked {
+	background-color: var(--fashion-primary);
+	border-color: var(--fashion-primary);
+}

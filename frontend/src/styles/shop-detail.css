@@ -1,0 +1,173 @@
+/* ==================== PUBLIC SHOP ==================== */
+
+.public-shop {
+	background-color: #ffffff;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+/* Banner */
+
+.public-shop__banner {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 4 / 1;
+	background: var(--fashion-primary-gradient);
+	overflow: hidden;
+}
+
+.public-shop__banner > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Shop Logo and Name */
+
+.public-shop__identity {
+	position: absolute;
+	left: 24px;
+	bottom: 24px;
+
+	display: flex;
+	align-items: center;
+	gap: 18px;
+
+	max-width: calc(100% - 48px);
+	padding: 16px 24px;
+
+	background-color: rgba(0, 61, 51, 0.92);
+	border-radius: 8px;
+	color: #ffffff;
+}
+
+.public-shop__logo {
+	width: 80px;
+	height: 80px;
+	flex-shrink: 0;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	border: 3px solid #fff;
+	border-radius: 50%;
+	overflow: hidden;
+
+	color: var(--fashion-primary);
+	background-color: #ffffff;
+}
+
+.public-shop__logo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.public-shop__identity h1 {
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 24px;
+	margin-bottom: 8px;
+	overflow-wrap: anywhere;
+}
+
+.public-shop__identity span {
+	font-size: 14px;
+	color: #e8f5ef;
+}
+
+/* Shop Information */
+
+.public-shop__info {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	padding: 24px;
+}
+
+.public-shop__stat {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.public-shop__stat svg {
+	color: var(--fashion-primary);
+	flex-shrink: 0;
+}
+
+.public-shop__stat small {
+	display: block;
+	color: #777;
+	margin-bottom: 4px;
+}
+
+.public-shop__stat strong {
+	display: block;
+	color: var(--fashion-primary-dark);
+	font-weight: 600;
+}
+
+/* Description */
+
+.public-shop__description {
+	margin: 0 24px;
+	padding: 20px 0;
+	border-top: 1px solid #eeeeee;
+}
+
+.public-shop__description h5 {
+	color: var(--fashion-primary-dark);
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.public-shop__description p {
+	color: #555;
+	margin-bottom: 0;
+	line-height: 1.7;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Products */
+
+.public-shop__products {
+	margin-top: 24px;
+}
+
+.public-shop__products .section-title {
+	color: var(--fashion-primary-dark);
+	font-size: 21px;
+	font-weight: 600;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+	.public-shop__banner {
+		height: 220px;
+	}
+
+	.public-shop__identity {
+		left: 12px;
+		bottom: 12px;
+		max-width: calc(100% - 24px);
+		padding: 12px;
+	}
+
+	.public-shop__logo {
+		width: 60px;
+		height: 60px;
+	}
+
+	.public-shop__identity h1 {
+		font-size: 18px;
+	}
+
+	.public-shop__info {
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+}
