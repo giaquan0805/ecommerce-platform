@@ -129,5 +129,24 @@ namespace ecommerce_platform.Controllers
 
             return NoContent();
         }
+
+        [HttpPost("{id:long}/payment-link")]
+        [ProducesResponseType(typeof(AISubscriptionResponse), StatusCodes.Status200OK)]
+        public async Task<IActionResult> CreatePaymentLink(
+            long shopId,
+            long id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _subscriptionService
+                .CreatePaymentLinkAsync(userId, shopId, id);
+
+            return Ok(result);
+        }
     }
 }

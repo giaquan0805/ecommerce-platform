@@ -1,16 +1,17 @@
-﻿using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using ecommerce_platform.Common.Exceptions;
+﻿using ecommerce_platform.Common.Exceptions;
+using ecommerce_platform.Common.Helpers;
 using ecommerce_platform.Data;
 using ecommerce_platform.Domain.Entities;
 using ecommerce_platform.Domain.Enums;
 using ecommerce_platform.Features.Checkout.DTOs;
 using ecommerce_platform.Features.Checkout.Interfaces;
+using ecommerce_platform.Infrastructure.Payments.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using CheckoutEntity = ecommerce_platform.Domain.Entities.Checkout;
 
 namespace ecommerce_platform.Features.Checkout.Services
@@ -18,15 +19,20 @@ namespace ecommerce_platform.Features.Checkout.Services
     public class CheckoutService : ICheckoutService
     {
         private readonly AppDbContext _context;
-
         private const int MaxCheckoutItems = 100;
-
+        private readonly IConfiguration _configuration;
+        private readonly IPayOSService _payOSService;
         private const decimal MaxAmount =
             9999999999999999.99m;
 
-        public CheckoutService(AppDbContext context)
+        public CheckoutService(
+            AppDbContext context,
+            IConfiguration configuration,
+            IPayOSService payOSService)
         {
             _context = context;
+            _configuration = configuration;
+            _payOSService = payOSService;
         }
 
         // ==================================================
@@ -140,6 +146,17 @@ namespace ecommerce_platform.Features.Checkout.Services
                     "Checkout total has changed. Please preview again.");
             }
 
+            if (request.PaymentMethod == PaymentMethod.PayOS)
+            {
+                if (preview.TotalAmount <= 0 ||
+                    preview.TotalAmount > int.MaxValue ||
+                    decimal.Truncate(preview.TotalAmount) != preview.TotalAmount)
+                {
+                    throw new BadRequestException(
+                        "Invalid amount for PayOS payment.");
+                }
+            }
+
             var now = DateTime.UtcNow;
 
             var checkout = new CheckoutEntity
@@ -218,6 +235,20 @@ namespace ecommerce_platform.Features.Checkout.Services
                 checkout.Orders.Add(order);
             }
 
+            // Tạo giao dịch cho thanh toán trực tuyến
+            if (request.PaymentMethod == PaymentMethod.PayOS)
+            {
+                checkout.PaymentTransactions.Add(
+                    new PaymentTransaction
+                    {
+                        Provider = PaymentProvider.PayOS,
+                        OrderCode = PaymentOrderCodeGenerator.Generate(),
+                        Amount = checkout.TotalAmount,
+                        Status = PaymentTransactionStatus.Pending,
+                        CreatedAt = now
+                    });
+            }
+
             _context.Checkouts.Add(checkout);
 
             // Trừ tồn kho
@@ -282,6 +313,7 @@ namespace ecommerce_platform.Features.Checkout.Services
         {
             var checkout = await _context.Checkouts
                 .AsNoTracking()
+                .Include(c => c.PaymentTransactions)
                 .Include(c => c.Orders)
                     .ThenInclude(o => o.Shop)
                 .Include(c => c.Orders)
@@ -300,6 +332,10 @@ namespace ecommerce_platform.Features.Checkout.Services
                     "Checkout not found.");
             }
 
+            var paymentTransaction = checkout.PaymentTransactions
+                .OrderByDescending(p => p.Id)
+                .FirstOrDefault();
+
             return new CheckoutResponse
             {
                 Id = checkout.Id,
@@ -310,6 +346,10 @@ namespace ecommerce_platform.Features.Checkout.Services
 
                 PaymentMethod = checkout.PaymentMethod.ToString(),
                 TotalAmount = checkout.TotalAmount,
+
+                PaymentOrderCode = paymentTransaction?.OrderCode,
+                CheckoutUrl = paymentTransaction?.CheckoutUrl,
+                PaymentTransactionStatus = paymentTransaction?.Status.ToString(),
 
                 IdempotencyKey = checkout.IdempotencyKey,
                 CreatedAt = checkout.CreatedAt,
@@ -339,6 +379,262 @@ namespace ecommerce_platform.Features.Checkout.Services
                     })
                     .ToList()
             };
+        }
+
+        public async Task<CheckoutResponse> CreatePaymentLinkAsync(
+            string userId,
+            long checkoutId,
+            CancellationToken cancellationToken = default)
+        {
+            if (!_configuration.GetValue<bool>("PayOS:EnableCheckout"))
+            {
+                throw new BadRequestException(
+                    "Online payment is currently unavailable.");
+            }
+
+            var checkout = await _context.Checkouts
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    c => c.Id == checkoutId &&
+                         c.UserId == userId,
+                    cancellationToken);
+
+            if (checkout == null)
+            {
+                throw new NotFoundException("Checkout not found.");
+            }
+
+            if (checkout.PaymentMethod != PaymentMethod.PayOS)
+            {
+                throw new BadRequestException(
+                    "Checkout does not use PayOS payment.");
+            }
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    cancellationToken);
+
+            // Lock giao dịch để tránh tạo link đồng thời
+            var paymentTransactions = await _context.PaymentTransactions
+                .FromSqlInterpolated($"""
+                    SELECT *
+                    FROM "PaymentTransactions"
+                    WHERE "CheckoutId" = {checkoutId}
+                      AND "Status" = 'Pending'
+                    FOR UPDATE
+                    """).ToListAsync(cancellationToken);
+
+            var paymentTransaction =
+                paymentTransactions.SingleOrDefault();
+
+            if (paymentTransaction == null)
+            {
+                throw new ConflictException(
+                    "No pending payment transaction found.");
+            }
+
+            // Kiểm tra số tiền giao dịch
+            if (paymentTransaction.Amount != checkout.TotalAmount ||
+                paymentTransaction.Amount <= 0 ||
+                paymentTransaction.Amount > int.MaxValue ||
+                decimal.Truncate(paymentTransaction.Amount) !=
+                    paymentTransaction.Amount)
+            {
+                throw new ConflictException(
+                    "Invalid payment transaction amount.");
+            }
+
+            // Nếu đã có link thì trả về link hiện tại
+            if (!string.IsNullOrWhiteSpace(
+                    paymentTransaction.PaymentLinkId) &&
+                !string.IsNullOrWhiteSpace(
+                    paymentTransaction.CheckoutUrl))
+            {
+                await transaction.CommitAsync(cancellationToken);
+
+                return await GetCheckoutByIdAsync(
+                    userId,
+                    checkoutId,
+                    cancellationToken);
+            }
+
+            var returnUrl = _configuration["PayOS:ReturnUrl"];
+            var cancelUrl = _configuration["PayOS:CancelUrl"];
+
+            if (string.IsNullOrWhiteSpace(returnUrl) ||
+                string.IsNullOrWhiteSpace(cancelUrl))
+            {
+                throw new InvalidOperationException(
+                    "PayOS redirect URLs are missing.");
+            }
+
+            var result = await _payOSService.CreatePaymentLinkAsync(
+                paymentTransaction.OrderCode,
+                (int)paymentTransaction.Amount,
+                "FASHION AI",
+                $"{returnUrl.TrimEnd('/')}/{checkoutId}",
+                $"{cancelUrl.TrimEnd('/')}/{checkoutId}");
+
+            paymentTransaction.PaymentLinkId = result.PaymentLinkId;
+            paymentTransaction.CheckoutUrl = result.CheckoutUrl;
+            paymentTransaction.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return await GetCheckoutByIdAsync(
+                userId,
+                checkoutId,
+                cancellationToken);
+        }
+
+        public async Task<CheckoutResponse> CancelPaymentAsync(
+            string userId,
+            long checkoutId,
+            CancellationToken cancellationToken = default)
+        {
+            var ownedCheckout = await _context.Checkouts
+                .AsNoTracking()
+                .AnyAsync(c =>
+                    c.Id == checkoutId &&
+                    c.UserId == userId &&
+                    c.PaymentMethod == PaymentMethod.PayOS,
+                    cancellationToken);
+
+            if (!ownedCheckout)
+            {
+                throw new NotFoundException("Checkout not found.");
+            }
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    cancellationToken);
+
+            var transactions = await _context.PaymentTransactions
+                .FromSqlInterpolated($"""
+            SELECT *
+            FROM "PaymentTransactions"
+            WHERE "CheckoutId" = {checkoutId}
+            ORDER BY "Id" DESC
+            LIMIT 1
+            FOR UPDATE
+            """)
+                .ToListAsync(cancellationToken);
+
+            var paymentTransaction = transactions.SingleOrDefault();
+
+            if (paymentTransaction == null)
+            {
+                throw new NotFoundException(
+                    "Payment transaction not found.");
+            }
+
+            if (paymentTransaction.Status ==
+                PaymentTransactionStatus.Cancelled)
+            {
+                await transaction.CommitAsync(cancellationToken);
+
+                return await GetCheckoutByIdAsync(
+                    userId,
+                    checkoutId,
+                    cancellationToken);
+            }
+
+            if (paymentTransaction.Status !=
+                PaymentTransactionStatus.Pending)
+            {
+                throw new ConflictException(
+                    "Payment cannot be cancelled.");
+            }
+
+            // Xác minh trạng thái thực tế từ PayOS
+            var paymentLink = await _payOSService.GetPaymentLinkAsync(
+                paymentTransaction.OrderCode);
+
+            if (paymentLink.OrderCode != paymentTransaction.OrderCode ||
+                paymentLink.Amount != paymentTransaction.Amount ||
+                paymentLink.AmountPaid != 0 ||
+                paymentLink.AmountRemaining != paymentTransaction.Amount ||
+                (paymentTransaction.PaymentLinkId != null &&
+                 paymentTransaction.PaymentLinkId != paymentLink.Id) ||
+                !string.Equals(
+                    paymentLink.Status.ToString(),
+                    "CANCELLED",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ConflictException(
+                    "PayOS payment has not been cancelled.");
+            }
+
+            var checkout = await _context.Checkouts
+                .Include(c => c.Orders)
+                    .ThenInclude(o => o.Items)
+                .Include(c => c.Orders)
+                    .ThenInclude(o => o.Payment)
+                .FirstOrDefaultAsync(
+                    c => c.Id == checkoutId,
+                    cancellationToken);
+
+            if (checkout == null || checkout.Orders.Count == 0)
+            {
+                throw new ConflictException(
+                    "Invalid checkout information.");
+            }
+
+            var now = DateTime.UtcNow;
+            const string reason = "PayOS payment cancelled.";
+
+            foreach (var order in checkout.Orders)
+            {
+                var payment = order.Payment;
+
+                if (order.Status != OrderStatus.Pending ||
+                    payment == null ||
+                    payment.Method != PaymentMethod.PayOS ||
+                    payment.Status != PaymentStatus.Pending)
+                {
+                    throw new ConflictException(
+                        "Order cannot be cancelled.");
+                }
+
+                order.Status = OrderStatus.Cancelled;
+                order.CancelledAt = now;
+                order.CancellationReason = reason;
+                order.UpdatedAt = now;
+
+                payment.Status = PaymentStatus.Cancelled;
+
+                _context.OrderStatusHistories.Add(
+                    new OrderStatusHistory
+                    {
+                        OrderId = order.Id,
+                        OldStatus = OrderStatus.Pending,
+                        NewStatus = OrderStatus.Cancelled,
+                        ChangedByUserId = userId,
+                        ChangedAt = now,
+                        Note = reason
+                    });
+            }
+
+            await RestoreStockAsync(
+                checkout.Orders.SelectMany(o => o.Items).ToList(),
+                cancellationToken);
+
+            paymentTransaction.Status =
+                PaymentTransactionStatus.Cancelled;
+
+            paymentTransaction.PaymentLinkId = paymentLink.Id;
+            paymentTransaction.UpdatedAt = now;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+
+            return await GetCheckoutByIdAsync(
+                userId,
+                checkoutId,
+                cancellationToken);
         }
 
         // ==================================================
@@ -376,8 +672,7 @@ namespace ecommerce_platform.Features.Checkout.Services
             }
         }
 
-        private static void ValidateCreateRequest(
-            CreateCheckoutRequest request)
+        private void ValidateCreateRequest(CreateCheckoutRequest request)
         {
             ValidatePreviewRequest(request);
 
@@ -387,11 +682,18 @@ namespace ecommerce_platform.Features.Checkout.Services
                     "Idempotency key is required.");
             }
 
-            // Stage 09 chỉ hỗ trợ COD
-            if (request.PaymentMethod != PaymentMethod.COD)
+            if (request.PaymentMethod != PaymentMethod.COD &&
+                request.PaymentMethod != PaymentMethod.PayOS)
             {
                 throw new BadRequestException(
-                    "Only COD payment is currently supported.");
+                    "Invalid payment method.");
+            }
+
+            if (request.PaymentMethod == PaymentMethod.PayOS &&
+                !_configuration.GetValue<bool>("PayOS:EnableCheckout"))
+            {
+                throw new BadRequestException(
+                    "Online payment is currently unavailable.");
             }
 
             if (!request.ExpectedTotalAmount.HasValue ||
@@ -856,6 +1158,49 @@ namespace ecommerce_platform.Features.Checkout.Services
                 {
                     throw new ConflictException(
                         $"Insufficient stock for variant {item.VariantId}.");
+                }
+            }
+        }
+
+        private async Task RestoreStockAsync(
+            ICollection<OrderItem> items,
+            CancellationToken cancellationToken)
+        {
+            var quantities = items
+                .GroupBy(i => i.VariantId)
+                .Select(g => new
+                {
+                    VariantId = g.Key,
+                    Quantity = g.Sum(i => (long)i.Quantity)
+                })
+                .OrderBy(i => i.VariantId)
+                .ToList();
+
+            foreach (var item in quantities)
+            {
+                if (item.Quantity <= 0 ||
+                    item.Quantity > int.MaxValue)
+                {
+                    throw new ConflictException(
+                        "Invalid order item quantity.");
+                }
+
+                var quantity = (int)item.Quantity;
+
+                var affectedRows = await _context.ProductVariants
+                    .Where(v =>
+                        v.Id == item.VariantId &&
+                        v.StockQuantity <= int.MaxValue - quantity)
+                    .ExecuteUpdateAsync(
+                        setters => setters.SetProperty(
+                            v => v.StockQuantity,
+                            v => v.StockQuantity + quantity),
+                        cancellationToken);
+
+                if (affectedRows != 1)
+                {
+                    throw new ConflictException(
+                        $"Unable to restore stock for variant {item.VariantId}.");
                 }
             }
         }

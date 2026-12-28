@@ -77,11 +77,18 @@ export const SellerOrderDetailPage = () => {
 
 	const isBusy = mutation.isPending;
 
+	const isCOD = order.paymentMethod === "COD";
+
+	const isPayOS = order.paymentMethod === "PayOS";
+
 	const canProcess =
-		order.paymentMethod === "COD" && order.paymentStatus === "Pending";
+		(isCOD && order.paymentStatus === "Pending") ||
+		(isPayOS && order.paymentStatus === "Paid");
 
 	const canCancel =
-		canProcess && (order.status === "Pending" || order.status === "Confirmed");
+		isCOD &&
+		order.paymentStatus === "Pending" &&
+		(order.status === "Pending" || order.status === "Confirmed");
 
 	const executeAction = (action: () => Promise<void>) => {
 		setError("");
@@ -90,9 +97,11 @@ export const SellerOrderDetailPage = () => {
 	};
 
 	const handleDeliver = () => {
-		if (
-			window.confirm("Xác nhận đơn hàng đã giao thành công và đã thu tiền COD?")
-		) {
+		const confirmationMessage = isCOD
+			? "Xác nhận đơn hàng đã giao thành công và đã thu tiền COD?"
+			: "Xác nhận đơn hàng đã giao thành công?";
+
+		if (window.confirm(confirmationMessage)) {
 			executeAction(() => sellerOrderApi.deliverOrder(shopId, id));
 		}
 	};

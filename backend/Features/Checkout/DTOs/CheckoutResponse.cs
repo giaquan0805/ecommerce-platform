@@ -14,6 +14,12 @@
 
         public decimal TotalAmount { get; set; }
 
+        public long? PaymentOrderCode { get; set; }
+
+        public string? CheckoutUrl { get; set; }
+
+        public string? PaymentTransactionStatus { get; set; }
+
         public Guid IdempotencyKey { get; set; }
 
         public DateTime CreatedAt { get; set; }

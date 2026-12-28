@@ -34,6 +34,8 @@ using ecommerce_platform.Features.Users.Interfaces;
 using ecommerce_platform.Features.Users.Services;
 using ecommerce_platform.Infrastructure.AI.Interfaces;
 using ecommerce_platform.Infrastructure.AI.Services;
+using ecommerce_platform.Infrastructure.Payments.Interfaces;
+using ecommerce_platform.Infrastructure.Payments.Services;
 using ecommerce_platform.Infrastructure.Storage.Interfaces;
 using ecommerce_platform.Infrastructure.Storage.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -42,6 +44,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using PayOS;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 
@@ -241,6 +244,29 @@ namespace ecommerce_platform
             builder.Services.AddScoped<IMixMatchService, MixMatchService>();
             builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
             builder.Services.AddScoped<ISellerDashboardService, SellerDashboardService>();
+
+            // PayOS Integration
+            var payOSSettings = builder.Configuration
+                .GetSection(PayOSSettings.SectionName)
+                .Get<PayOSSettings>()
+                ?? throw new InvalidOperationException(
+                    "PayOS configuration is missing.");
+
+            if (string.IsNullOrWhiteSpace(payOSSettings.ClientId) ||
+                string.IsNullOrWhiteSpace(payOSSettings.ApiKey) ||
+                string.IsNullOrWhiteSpace(payOSSettings.ChecksumKey))
+            {
+                throw new InvalidOperationException(
+                    "PayOS credentials are missing.");
+            }
+
+            builder.Services.AddSingleton<PayOSClient>(_ =>
+                new PayOSClient(
+                    payOSSettings.ClientId,
+                    payOSSettings.ApiKey,
+                    payOSSettings.ChecksumKey));
+            builder.Services.AddScoped<IPayOSService, PayOSService>();
+            builder.Services.AddScoped<IPaymentWebhookService, PaymentWebhookService>();
 
             builder.Services.AddHostedService<TryOnMaintenanceBackgroundService>();
             builder.Services.AddHttpClient("TryOnImages", client =>

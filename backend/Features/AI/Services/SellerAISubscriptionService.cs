@@ -1,10 +1,12 @@
 ﻿using ecommerce_platform.Common.Exceptions;
+using ecommerce_platform.Common.Helpers;
 using ecommerce_platform.Common.Models;
 using ecommerce_platform.Data;
 using ecommerce_platform.Domain.Entities;
 using ecommerce_platform.Domain.Enums;
 using ecommerce_platform.Features.AI.DTOs.Subscriptions;
 using ecommerce_platform.Features.AI.Interfaces;
+using ecommerce_platform.Infrastructure.Payments.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -14,10 +16,17 @@ namespace ecommerce_platform.Features.AI.Services
         : ISellerAISubscriptionService
     {
         private readonly AppDbContext _context;
+        private readonly IConfiguration _configuration;
+        private readonly IPayOSService _payOSService;
 
-        public SellerAISubscriptionService(AppDbContext context)
+        public SellerAISubscriptionService(
+            AppDbContext context,
+            IConfiguration configuration,
+            IPayOSService payOSService)
         {
             _context = context;
+            _configuration = configuration;
+            _payOSService = payOSService;
         }
 
         // CREATE SUBSCRIPTION
@@ -59,6 +68,17 @@ namespace ecommerce_platform.Features.AI.Services
             {
                 throw new ConflictException(
                     "AI package configuration is invalid.");
+            }
+
+            var enablePayOS = _configuration
+                .GetValue<bool>("PayOS:EnableAISubscription");
+
+            if (enablePayOS &&
+                (package.Price > int.MaxValue ||
+                 decimal.Truncate(package.Price) != package.Price))
+            {
+                throw new BadRequestException(
+                    "Invalid AI package price for PayOS payment.");
             }
 
             var now = DateTime.UtcNow;
@@ -103,6 +123,19 @@ namespace ecommerce_platform.Features.AI.Services
                     CreatedAt = now
                 }
             };
+
+            if (enablePayOS)
+            {
+                subscription.Payment!.PaymentTransactions.Add(
+                    new PaymentTransaction
+                    {
+                        Provider = PaymentProvider.PayOS,
+                        OrderCode = PaymentOrderCodeGenerator.Generate(),
+                        Amount = subscription.Price,
+                        Status = PaymentTransactionStatus.Pending,
+                        CreatedAt = now
+                    });
+            }
 
             _context.ShopAISubscriptions.Add(subscription);
 
@@ -246,19 +279,53 @@ namespace ecommerce_platform.Features.AI.Services
                     "Invalid subscription payment status.");
             }
 
-            // Prevent cancellation of subscriptions
-            // associated with external payment transactions.
-            var hasExternalPayment =
-                await _context.Entry(subscription.Payment)
-                    .Collection(p => p.PaymentTransactions)
-                    .Query()
-                    .AnyAsync();
+            var paymentTransactions = await _context.PaymentTransactions
+                .FromSqlInterpolated($"""
+                    SELECT *
+                    FROM "PaymentTransactions"
+                    WHERE "AIPackagePaymentId" = {subscription.Payment.Id}
+                    ORDER BY "Id" DESC
+                    LIMIT 1
+                    FOR UPDATE
+                    """)
+                .ToListAsync();
 
-            if (hasExternalPayment)
+            var paymentTransaction =
+                paymentTransactions.SingleOrDefault();
+
+            if (paymentTransaction != null)
             {
-                throw new ConflictException(
-                    "Subscriptions with external payment transactions " +
-                    "cannot be cancelled through this operation.");
+                if (paymentTransaction.Status !=
+                    PaymentTransactionStatus.Pending)
+                {
+                    throw new ConflictException(
+                        "Payment transaction cannot be cancelled.");
+                }
+
+                var paymentLink = await _payOSService
+                    .GetPaymentLinkAsync(paymentTransaction.OrderCode);
+
+                if (paymentLink.OrderCode !=
+                        paymentTransaction.OrderCode ||
+                    paymentLink.Amount != paymentTransaction.Amount ||
+                    paymentLink.AmountPaid != 0 ||
+                    paymentLink.AmountRemaining != paymentTransaction.Amount ||
+                    (paymentTransaction.PaymentLinkId != null &&
+                     paymentTransaction.PaymentLinkId != paymentLink.Id) ||
+                    !string.Equals(
+                        paymentLink.Status.ToString(),
+                        "CANCELLED",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ConflictException(
+                        "PayOS payment has not been cancelled.");
+                }
+
+                paymentTransaction.Status =
+                    PaymentTransactionStatus.Cancelled;
+
+                paymentTransaction.PaymentLinkId = paymentLink.Id;
+                paymentTransaction.UpdatedAt = DateTime.UtcNow;
             }
 
             subscription.Status =
@@ -382,6 +449,120 @@ namespace ecommerce_platform.Features.AI.Services
                     setters.SetProperty(
                         s => s.Status,
                         ShopAISubscriptionStatus.Exhausted));
+        }
+
+        public async Task<AISubscriptionResponse> CreatePaymentLinkAsync(
+            string userId,
+            long shopId,
+            long id)
+        {
+            if (!_configuration.GetValue<bool>(
+                    "PayOS:EnableAISubscription"))
+            {
+                throw new BadRequestException(
+                    "Online AI package payment is currently unavailable.");
+            }
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            var shop = await LockShopAsync(userId, shopId);
+
+            if (shop.Status != ShopStatus.Active)
+            {
+                throw new BadRequestException(
+                    "Only active shops can purchase AI packages.");
+            }
+
+            var subscription = await _context.ShopAISubscriptions
+                .Include(s => s.Payment)
+                .FirstOrDefaultAsync(s =>
+                    s.Id == id && s.ShopId == shopId);
+
+            if (subscription == null)
+            {
+                throw new NotFoundException(
+                    "AI subscription not found.");
+            }
+
+            var payment = subscription.Payment;
+
+            if (subscription.Status !=
+                    ShopAISubscriptionStatus.PendingPayment ||
+                payment == null ||
+                payment.Status != AIPackagePaymentStatus.Pending)
+            {
+                throw new ConflictException(
+                    "Invalid subscription payment status.");
+            }
+
+            var transactions = await _context.PaymentTransactions
+                .FromSqlInterpolated($"""
+            SELECT *
+            FROM "PaymentTransactions"
+            WHERE "AIPackagePaymentId" = {payment.Id}
+              AND "Status" = 'Pending'
+            FOR UPDATE
+            """)
+                .ToListAsync();
+
+            var paymentTransaction = transactions.SingleOrDefault();
+
+            if (paymentTransaction == null)
+            {
+                throw new ConflictException(
+                    "No pending PayOS transaction found.");
+            }
+
+            if (paymentTransaction.Amount != subscription.Price ||
+                paymentTransaction.Amount != payment.Amount ||
+                paymentTransaction.Amount <= 0 ||
+                paymentTransaction.Amount > int.MaxValue ||
+                decimal.Truncate(paymentTransaction.Amount) !=
+                    paymentTransaction.Amount)
+            {
+                throw new ConflictException(
+                    "Invalid payment transaction amount.");
+            }
+
+            // Sử dụng lại link thanh toán hiện có
+            if (!string.IsNullOrWhiteSpace(
+                    paymentTransaction.PaymentLinkId) &&
+                !string.IsNullOrWhiteSpace(
+                    paymentTransaction.CheckoutUrl))
+            {
+                await transaction.CommitAsync();
+
+                return await GetSubscriptionByIdAsync(
+                    userId, shopId, id);
+            }
+
+            var returnUrl = _configuration["PayOS:AIReturnUrl"];
+            var cancelUrl = _configuration["PayOS:AICancelUrl"];
+
+            if (string.IsNullOrWhiteSpace(returnUrl) ||
+                string.IsNullOrWhiteSpace(cancelUrl))
+            {
+                throw new InvalidOperationException(
+                    "AI payment redirect URLs are missing.");
+            }
+
+            var result = await _payOSService.CreatePaymentLinkAsync(
+                paymentTransaction.OrderCode,
+                (int)paymentTransaction.Amount,
+                "FASHION AI PACKAGE",
+                $"{returnUrl.TrimEnd('/')}/{shopId}/{id}",
+                $"{cancelUrl.TrimEnd('/')}/{shopId}/{id}");
+
+            paymentTransaction.PaymentLinkId = result.PaymentLinkId;
+            paymentTransaction.CheckoutUrl = result.CheckoutUrl;
+            paymentTransaction.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return await GetSubscriptionByIdAsync(
+                userId, shopId, id);
         }
     }
 }

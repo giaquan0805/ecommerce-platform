@@ -60,4 +60,22 @@ export const sellerSubscriptionApi = {
 	cancelSubscription: async (shopId: string, id: string) => {
 		await axiosClient.patch(`${getBaseUrl(shopId)}/${id}/cancel`);
 	},
+
+	getSubscriptionById: async (shopId: string, id: string) => {
+		const response = await axiosClient.get<AISubscriptionResponse>(
+			`${getBaseUrl(shopId)}/${id}`,
+		);
+
+		return response.data;
+	},
+
+	createPaymentLink: async (shopId: string, id: string) => {
+		await axiosClient.post(`${getBaseUrl(shopId)}/${id}/payment-link`);
+
+		const response = await axiosClient.get<AISubscriptionResponse>(
+			`${getBaseUrl(shopId)}/${id}`,
+		);
+
+		return response.data;
+	},
 };

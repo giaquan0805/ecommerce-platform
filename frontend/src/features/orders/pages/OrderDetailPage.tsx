@@ -36,6 +36,7 @@ export const OrderDetailPage = () => {
 		queryKey: ["orders", user?.userId, "detail", id],
 		queryFn: () => getOrderById(id!),
 		enabled: Boolean(id),
+		refetchOnMount: "always",
 	});
 
 	const refreshOrders = async () => {
@@ -207,47 +208,65 @@ export const OrderDetailPage = () => {
 					<Alert variant="danger">{getApiError(completeMutation.error)}</Alert>
 				)}
 
-				{order.status === "Pending" && order.paymentStatus === "Pending" && (
-					<Button
-						variant="outline-danger"
-						disabled={isUpdating}
-						onClick={() => setShowCancel(!showCancel)}
-					>
-						Hủy đơn hàng
-					</Button>
-				)}
-
-				{showCancel && order.status === "Pending" && (
-					<Form
-						className="mt-3"
-						onSubmit={(event) => {
-							event.preventDefault();
-							cancelMutation.mutate();
-						}}
-					>
-						<Form.Group className="mb-3">
-							<Form.Label>Lý do hủy đơn hàng</Form.Label>
-
-							<Form.Control
-								as="textarea"
-								rows={3}
-								maxLength={500}
-								value={reason}
-								required
-								onChange={(event) => setReason(event.target.value)}
-								disabled={isUpdating}
-							/>
-						</Form.Group>
-
-						<Button
-							type="submit"
-							variant="danger"
-							disabled={!reason.trim() || isUpdating}
+				{order.paymentMethod === "PayOS" &&
+					order.status === "Pending" &&
+					order.paymentStatus === "Pending" &&
+					order.checkoutId != null && (
+						<Link
+							to={`/checkout/payment-result/${order.checkoutId}`}
+							className="btn btn-success"
 						>
-							Xác nhận hủy đơn
+							<i className="bi bi-qr-code me-2" />
+							Tiếp tục thanh toán
+						</Link>
+					)}
+
+				{order.paymentMethod === "COD" &&
+					order.status === "Pending" &&
+					order.paymentStatus === "Pending" && (
+						<Button
+							variant="outline-danger"
+							disabled={isUpdating}
+							onClick={() => setShowCancel(!showCancel)}
+						>
+							Hủy đơn hàng
 						</Button>
-					</Form>
-				)}
+					)}
+
+				{showCancel &&
+					order.paymentMethod === "COD" &&
+					order.status === "Pending" &&
+					order.paymentStatus === "Pending" && (
+						<Form
+							className="mt-3"
+							onSubmit={(event) => {
+								event.preventDefault();
+								cancelMutation.mutate();
+							}}
+						>
+							<Form.Group className="mb-3">
+								<Form.Label>Lý do hủy đơn hàng</Form.Label>
+
+								<Form.Control
+									as="textarea"
+									rows={3}
+									maxLength={500}
+									value={reason}
+									required
+									onChange={(event) => setReason(event.target.value)}
+									disabled={isUpdating}
+								/>
+							</Form.Group>
+
+							<Button
+								type="submit"
+								variant="danger"
+								disabled={!reason.trim() || isUpdating}
+							>
+								Xác nhận hủy đơn
+							</Button>
+						</Form>
+					)}
 
 				{order.status === "Delivered" && order.paymentStatus === "Paid" && (
 					<Button

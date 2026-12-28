@@ -18,5 +18,15 @@ namespace ecommerce_platform.Features.Checkout.Interfaces
             string userId,
             long checkoutId,
             CancellationToken cancellationToken = default);
+
+        Task<CheckoutResponse> CreatePaymentLinkAsync(
+            string userId,
+            long checkoutId,
+            CancellationToken cancellationToken = default);
+
+        Task<CheckoutResponse> CancelPaymentAsync(
+            string userId,
+            long checkoutId,
+            CancellationToken cancellationToken = default);
     }
 }

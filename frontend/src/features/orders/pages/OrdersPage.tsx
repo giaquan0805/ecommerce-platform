@@ -24,6 +24,7 @@ export const OrdersPage = () => {
 	const { data, isPending, isError, error } = useQuery({
 		queryKey: ["orders", user?.userId, page],
 		queryFn: () => getOrders(page),
+		refetchOnMount: "always",
 	});
 
 	const orders = data?.items ?? [];
@@ -80,6 +81,18 @@ export const OrdersPage = () => {
 						>
 							Xem chi tiết
 						</Link>
+
+						{order.paymentMethod === "PayOS" &&
+							order.paymentStatus === "Pending" &&
+							order.status === "Pending" &&
+							order.checkoutId != null && (
+								<Link
+									to={`/checkout/payment-result/${order.checkoutId}`}
+									className="btn btn-success"
+								>
+									Tiếp tục thanh toán
+								</Link>
+							)}
 					</div>
 				</section>
 			))}

@@ -17,5 +17,11 @@
         public DateTime CreatedAt { get; set; }
 
         public string? Note { get; set; }
+
+        public long? PaymentOrderCode { get; set; }
+
+        public string? CheckoutUrl { get; set; }
+
+        public string? PaymentTransactionStatus { get; set; }
     }
 }

@@ -28,5 +28,10 @@ namespace ecommerce_platform.Features.AI.Interfaces
             string userId,
             long shopId,
             long id);
+
+        Task<AISubscriptionResponse> CreatePaymentLinkAsync(
+            string userId,
+            long shopId,
+            long id);
     }
 }
