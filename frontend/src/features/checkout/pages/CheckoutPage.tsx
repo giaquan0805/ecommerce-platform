@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Container, Button, Form, Alert } from "react-bootstrap";
-import { Link, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -30,6 +30,8 @@ export const CheckoutPage = () => {
 	const [selectedAddressId, setSelectedAddressId] = useState("");
 
 	const [showAddressForm, setShowAddressForm] = useState(false);
+
+	const [paymentMethod, setPaymentMethod] = useState<0 | 1>(0);
 
 	const requestIdentity = useRef<{
 		fingerprint: string;
@@ -95,6 +97,7 @@ export const CheckoutPage = () => {
 			cartItemIds,
 			previewHash: preview.previewHash,
 			totalAmount: preview.totalAmount,
+			paymentMethod,
 		});
 
 		if (requestIdentity.current?.fingerprint !== fingerprint) {
@@ -107,7 +110,7 @@ export const CheckoutPage = () => {
 		orderMutation.mutate({
 			cartItemIds,
 			addressId,
-			paymentMethod: 0,
+			paymentMethod,
 			expectedTotalAmount: preview.totalAmount,
 			previewHash: preview.previewHash,
 			idempotencyKey: requestIdentity.current.key,
@@ -117,6 +120,17 @@ export const CheckoutPage = () => {
 	// Đặt hàng thành công
 
 	if (orderMutation.isSuccess) {
+		if (
+			orderMutation.data.paymentMethod === "PayOS" &&
+			orderMutation.data.id != null
+		) {
+			return (
+				<Navigate
+					to={`/checkout/payment-result/${orderMutation.data.id}`}
+					replace
+				/>
+			);
+		}
 		return (
 			<Container className="py-4">
 				<Alert variant="success">
@@ -273,19 +287,32 @@ export const CheckoutPage = () => {
 					<section className="checkout-section">
 						<h5>Phương thức thanh toán</h5>
 
-						<div className="checkout-payment-option">
+						<div className="checkout-payment-methods">
 							<Form.Check
-								id="payment-cod"
 								type="radio"
-								label={
-									<>
-										<i className="bi bi-truck me-2" />
-										Thanh toán khi nhận hàng (COD)
-									</>
-								}
-								checked
-								readOnly
+								id="payment-cod"
+								name="paymentMethod"
+								label="Thanh toán khi nhận hàng (COD)"
+								checked={paymentMethod === 0}
+								disabled={orderMutation.isPending}
+								onChange={() => setPaymentMethod(0)}
 							/>
+
+							<Form.Check
+								type="radio"
+								id="payment-payos"
+								name="paymentMethod"
+								label="Thanh toán trực tuyến qua VietQR"
+								checked={paymentMethod === 1}
+								disabled={orderMutation.isPending}
+								onChange={() => setPaymentMethod(1)}
+							/>
+
+							{paymentMethod === 1 && (
+								<small className="text-muted">
+									Quét mã QR bằng ứng dụng ngân hàng để thanh toán.
+								</small>
+							)}
 						</div>
 					</section>
 
@@ -334,7 +361,11 @@ export const CheckoutPage = () => {
 								}
 								onClick={handlePlaceOrder}
 							>
-								{orderMutation.isPending ? "Đang đặt hàng..." : "Đặt hàng"}
+								{orderMutation.isPending
+									? "Đang đặt hàng..."
+									: paymentMethod === 1
+										? "Đặt hàng và thanh toán"
+										: "Đặt hàng"}
 							</Button>
 						</div>
 					</section>

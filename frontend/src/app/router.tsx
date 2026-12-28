@@ -36,6 +36,8 @@ import { TryOnHistoryPage } from "../features/users/pages/TryOnHistoryPage";
 import { OrderDetailPage } from "../features/orders/pages/OrderDetailPage";
 import { ShopDetailPage } from "../features/shops/pages/ShopDetailPage";
 import { ShopApplyPage } from "../features/seller/shops/pages/ShopApplyPage";
+import { CheckoutPaymentResultPage } from "../features/checkout/pages/CheckoutPaymentResultPage";
+import { SellerSubscriptionPaymentResultPage } from "../features/seller/subscriptions/pages/SellerSubscriptionPaymentResultPage";
 
 export const router = createBrowserRouter([
 	{
@@ -64,6 +66,10 @@ export const router = createBrowserRouter([
 					{
 						path: "checkout",
 						element: <CheckoutPage />,
+					},
+					{
+						path: "checkout/payment-result/:id",
+						element: <CheckoutPaymentResultPage />,
 					},
 					{
 						element: <AccountLayout />,
@@ -157,6 +163,10 @@ export const router = createBrowserRouter([
 					{
 						path: "subscriptions",
 						element: <SellerSubscriptionsPage />,
+					},
+					{
+						path: "subscriptions/payment-result/:shopId/:id",
+						element: <SellerSubscriptionPaymentResultPage />,
 					},
 					{
 						path: "payments",

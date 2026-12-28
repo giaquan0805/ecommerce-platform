@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Modal, Button } from "react-bootstrap";
-import { isAxiosError } from "axios";
 
 import { adminAISubscriptionApi } from "../api/adminAISubscriptionApi";
 import { formatCurrency } from "../../../../shared/utils/formatCurrency";
@@ -33,16 +32,11 @@ const PaymentBadge = ({ payment }: { payment?: AIPayment | null }) => {
 };
 
 export const AdminAISubscriptionsPage = () => {
-	const queryClient = useQueryClient();
-
 	const [page, setPage] = useState(1);
 	const [status, setStatus] = useState("");
 	const [paymentStatus, setPaymentStatus] = useState("");
 
 	const [selectedId, setSelectedId] = useState<string | null>(null);
-
-	const [showRejectForm, setShowRejectForm] = useState(false);
-	const [reason, setReason] = useState("");
 
 	const subscriptionsQuery = useQuery({
 		queryKey: ["admin-ai-subscriptions", page, status, paymentStatus],
@@ -62,84 +56,12 @@ export const AdminAISubscriptionsPage = () => {
 		enabled: selectedId !== null,
 	});
 
-	const actionMutation = useMutation({
-		mutationFn: async ({
-			id,
-			action,
-		}: {
-			id: string;
-			action: "confirm" | "reject";
-		}) => {
-			if (action === "confirm") {
-				await adminAISubscriptionApi.confirmPayment(id);
-			} else {
-				await adminAISubscriptionApi.rejectPayment(id, reason.trim());
-			}
-		},
-
-		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: ["admin-ai-subscriptions"],
-			});
-
-			queryClient.invalidateQueries({
-				queryKey: ["admin-ai-subscription-detail"],
-			});
-
-			queryClient.invalidateQueries({
-				queryKey: ["admin-dashboard"],
-			});
-
-			setPage(1);
-			closeModal();
-		},
-	});
-
-	const closeModal = () => {
-		setSelectedId(null);
-		setShowRejectForm(false);
-		setReason("");
-		actionMutation.reset();
-	};
-
-	const handleConfirm = () => {
-		if (!selectedId) return;
-
-		if (
-			window.confirm(
-				"Xác nhận thanh toán thử nghiệm và kích hoạt gói AI? Thao tác này không thu tiền thực tế.",
-			)
-		) {
-			actionMutation.mutate({
-				id: selectedId,
-				action: "confirm",
-			});
-		}
-	};
-
-	const handleReject = () => {
-		if (!selectedId || !reason.trim()) return;
-
-		actionMutation.mutate({
-			id: selectedId,
-			action: "reject",
-		});
-	};
-
 	const data = subscriptionsQuery.data;
 	const subscription = detailQuery.data;
 
-	const canProcess =
-		subscription?.status === "PendingPayment" &&
-		subscription.payment?.status === "Pending";
-
-	const error = actionMutation.error;
-
-	const errorMessage = isAxiosError(error)
-		? error.response?.data?.detail ||
-			error.response?.data?.message ||
-			"Không thể xử lý yêu cầu."
-		: "Không thể xử lý yêu cầu.";
+	const closeModal = () => {
+		setSelectedId(null);
+	};
 
 	return (
 		<div className="container-fluid p-3">
@@ -176,8 +98,8 @@ export const AdminAISubscriptionsPage = () => {
 								}}
 							>
 								<option value="">Tất cả thanh toán</option>
-								<option value="0">Chờ xác nhận</option>
-								<option value="1">Đã xác nhận</option>
+								<option value="0">Chờ thanh toán</option>
+								<option value="1">Đã thanh toán</option>
 								<option value="2">Đã từ chối</option>
 								<option value="3">Đã hủy</option>
 								<option value="4">Thất bại</option>
@@ -293,15 +215,8 @@ export const AdminAISubscriptionsPage = () => {
 			</div>
 
 			{/* Modal chi tiết đăng ký */}
-			<Modal
-				show={selectedId !== null}
-				onHide={() => {
-					if (!actionMutation.isPending) closeModal();
-				}}
-				size="lg"
-				centered
-			>
-				<Modal.Header closeButton={!actionMutation.isPending}>
+			<Modal show={selectedId !== null} onHide={closeModal} size="lg" centered>
+				<Modal.Header closeButton>
 					<Modal.Title>Chi tiết đăng ký gói AI</Modal.Title>
 				</Modal.Header>
 
@@ -417,9 +332,30 @@ export const AdminAISubscriptionsPage = () => {
 									</p>
 								)}
 
-								<p>Ngày xác nhận: {formatDate(subscription.payment?.paidAt)}</p>
+								<p>
+									Phương thức thanh toán:{" "}
+									{subscription.payment?.isSimulated
+										? "Thanh toán thử nghiệm"
+										: subscription.payment?.paymentOrderCode != null
+											? "PayOS - VietQR"
+											: "Chưa xác định"}
+								</p>
 
-								<p>Người xác nhận: {subscription.confirmedByFullName || "—"}</p>
+								{subscription.payment?.paymentOrderCode != null && (
+									<p>
+										Mã giao dịch PayOS: {subscription.payment.paymentOrderCode}
+									</p>
+								)}
+
+								<p>
+									Ngày thanh toán: {formatDate(subscription.payment?.paidAt)}
+								</p>
+
+								{subscription.payment?.isSimulated && (
+									<p>
+										Người xác nhận: {subscription.confirmedByFullName || "—"}
+									</p>
+								)}
 
 								{subscription.payment?.status === "Rejected" &&
 									subscription.payment.note && (
@@ -427,86 +363,13 @@ export const AdminAISubscriptionsPage = () => {
 											Lý do từ chối: {subscription.payment.note}
 										</div>
 									)}
-
-								{showRejectForm && (
-									<div className="mt-3">
-										<label className="form-label">Lý do từ chối *</label>
-
-										<textarea
-											className="form-control"
-											rows={3}
-											maxLength={1000}
-											value={reason}
-											disabled={actionMutation.isPending}
-											onChange={(e) => setReason(e.target.value)}
-										/>
-									</div>
-								)}
-
-								{actionMutation.isError && (
-									<div className="alert alert-danger mt-3">
-										{typeof errorMessage === "string"
-											? errorMessage
-											: "Không thể xử lý yêu cầu."}
-									</div>
-								)}
 							</>
 						)
 					)}
 				</Modal.Body>
 
 				<Modal.Footer>
-					{canProcess && !detailQuery.isError && (
-						<>
-							{!showRejectForm ? (
-								<>
-									<Button
-										variant="success"
-										disabled={actionMutation.isPending}
-										onClick={handleConfirm}
-									>
-										Xác nhận và kích hoạt gói
-									</Button>
-
-									<Button
-										variant="danger"
-										disabled={actionMutation.isPending}
-										onClick={() => setShowRejectForm(true)}
-									>
-										Từ chối
-									</Button>
-								</>
-							) : (
-								<>
-									<Button
-										variant="outline-secondary"
-										disabled={actionMutation.isPending}
-										onClick={() => {
-											setShowRejectForm(false);
-											setReason("");
-											actionMutation.reset();
-										}}
-									>
-										Hủy từ chối
-									</Button>
-
-									<Button
-										variant="danger"
-										disabled={!reason.trim() || actionMutation.isPending}
-										onClick={handleReject}
-									>
-										Xác nhận từ chối
-									</Button>
-								</>
-							)}
-						</>
-					)}
-
-					<Button
-						variant="secondary"
-						disabled={actionMutation.isPending}
-						onClick={closeModal}
-					>
+					<Button variant="secondary" onClick={closeModal}>
 						Đóng
 					</Button>
 				</Modal.Footer>

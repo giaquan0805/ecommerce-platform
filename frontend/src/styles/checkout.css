@@ -213,3 +213,19 @@
 		width: 100%;
 	}
 }
+
+.checkout-payment-methods {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.checkout-payment-methods .form-check-input:checked {
+	background-color: #006b4f;
+	border-color: #006b4f;
+}
+
+.checkout-payment-methods .form-check-input:focus {
+	border-color: #006b4f;
+	box-shadow: 0 0 0 3px rgba(0, 107, 79, 0.15);
+}

@@ -2400,6 +2400,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checkout/{id}/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CheckoutResponse"];
+                        "application/json": components["schemas"]["CheckoutResponse"];
+                        "text/json": components["schemas"]["CheckoutResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/checkout/{id}/cancel-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CheckoutResponse"];
+                        "application/json": components["schemas"]["CheckoutResponse"];
+                        "text/json": components["schemas"]["CheckoutResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/mix-match/{productId}": {
         parameters: {
             query?: never;
@@ -2595,6 +2673,45 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/payments/webhook/payos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Webhook"];
+                    "text/json": components["schemas"]["Webhook"];
+                    "application/*+json": components["schemas"]["Webhook"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/Products": {
@@ -2868,6 +2985,46 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/seller/shops/{shopId}/ai/subscriptions/{id}/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shopId: number;
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AISubscriptionResponse"];
+                        "application/json": components["schemas"]["AISubscriptionResponse"];
+                        "text/json": components["schemas"]["AISubscriptionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/seller/shops/{shopId}/dashboard": {
@@ -5149,6 +5306,10 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             note?: null | string;
+            /** Format: int64 */
+            paymentOrderCode?: null | number | string;
+            checkoutUrl?: null | string;
+            paymentTransactionStatus?: null | string;
         };
         AIPackagePaymentStatus: number;
         AIPackageResponse: {
@@ -5379,6 +5540,10 @@ export interface components {
             paymentMethod?: string;
             /** Format: double */
             totalAmount?: number | string;
+            /** Format: int64 */
+            paymentOrderCode?: null | number | string;
+            checkoutUrl?: null | string;
+            paymentTransactionStatus?: null | string;
             /** Format: uuid */
             idempotencyKey?: string;
             /** Format: date-time */
@@ -6387,6 +6552,33 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             roles?: string[];
+        };
+        Webhook: {
+            code?: string;
+            desc?: string;
+            success?: boolean;
+            data?: components["schemas"]["WebhookData"];
+            signature?: string;
+        };
+        WebhookData: {
+            /** Format: int64 */
+            orderCode?: number | string;
+            /** Format: int64 */
+            amount?: number | string;
+            description?: string;
+            accountNumber?: string;
+            reference?: string;
+            transactionDateTime?: string;
+            currency?: string;
+            paymentLinkId?: string;
+            code?: string;
+            desc?: string;
+            counterAccountBankId?: null | string;
+            counterAccountBankName?: null | string;
+            counterAccountName?: null | string;
+            counterAccountNumber?: null | string;
+            virtualAccountName?: null | string;
+            virtualAccountNumber?: null | string;
         };
     };
     responses: never;

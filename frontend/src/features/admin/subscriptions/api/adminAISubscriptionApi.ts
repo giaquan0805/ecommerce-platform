@@ -35,17 +35,4 @@ export const adminAISubscriptionApi = {
 
 		return response.data;
 	},
-
-	confirmPayment: async (id: string) => {
-		await axiosClient.patch(
-			`/api/admin/ai/subscriptions/${id}/confirm-payment`,
-		);
-	},
-
-	rejectPayment: async (id: string, reason: string) => {
-		await axiosClient.patch(
-			`/api/admin/ai/subscriptions/${id}/reject-payment`,
-			{ reason },
-		);
-	},
 };

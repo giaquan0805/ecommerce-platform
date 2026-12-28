@@ -29,3 +29,27 @@ export const createCheckout = async (request: CreateCheckoutRequest) => {
 
 	return response.data;
 };
+
+export const getCheckoutById = async (id: string) => {
+	const response = await axiosClient.get<CheckoutResponse>(
+		`/api/checkout/${id}`,
+	);
+
+	return response.data;
+};
+
+export const createCheckoutPaymentLink = async (id: string) => {
+	const response = await axiosClient.post<CheckoutResponse>(
+		`/api/checkout/${id}/payment-link`,
+	);
+
+	return response.data;
+};
+
+export const cancelCheckoutPayment = async (id: string) => {
+	const response = await axiosClient.post<CheckoutResponse>(
+		`/api/checkout/${id}/cancel-payment`,
+	);
+
+	return response.data;
+};

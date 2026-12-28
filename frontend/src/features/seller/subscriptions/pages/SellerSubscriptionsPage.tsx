@@ -11,6 +11,7 @@ import {
 	getAISubscriptionStatus,
 	getAIPaymentStatus,
 } from "../../../../shared/utils/aiSubscriptionStatus";
+import { Link } from "react-router";
 
 const formatDate = (value?: string | null) =>
 	value ? new Date(value).toLocaleString("vi-VN") : "—";
@@ -26,10 +27,9 @@ export const SellerSubscriptionsPage = () => {
 
 	const currentQuery = useQuery({
 		queryKey: ["seller-ai-current", shopId],
-
 		queryFn: () => sellerSubscriptionApi.getCurrentSubscription(shopId!),
-
 		enabled: Boolean(shopId),
+		refetchOnMount: "always",
 	});
 
 	const packagesQuery = useQuery({
@@ -94,7 +94,7 @@ export const SellerSubscriptionsPage = () => {
 		const confirmed = window.confirm(
 			`Bạn có muốn đăng ký gói ${pkg.name} với giá ${formatCurrency(
 				pkg.price ?? 0,
-			)}? Đây là luồng thanh toán mô phỏng.`,
+			)} và thanh toán qua VietQR không?`,
 		);
 
 		if (!confirmed) {
@@ -215,21 +215,42 @@ export const SellerSubscriptionsPage = () => {
 									{current.status === "PendingPayment" ? (
 										<>
 											<div className="alert alert-warning">
-												Đăng ký đang chờ Admin xác nhận thanh toán mô phỏng. Gói
-												AI chưa thể sử dụng.
+												Gói AI đang chờ thanh toán. Gói sẽ được tự động kích
+												hoạt sau khi thanh toán thành công.
 											</div>
 
-											<button
-												className="btn btn-outline-danger"
-												disabled={
-													isBusy ||
-													current.id == null ||
-													current.payment?.status !== "Pending"
-												}
-												onClick={() => handleCancel(String(current.id))}
-											>
-												Hủy đăng ký
-											</button>
+											{current.payment?.paymentOrderCode != null &&
+												current.id != null &&
+												current.payment?.status === "Pending" && (
+													<Link
+														to={`/seller/subscriptions/payment-result/${shopId}/${current.id}`}
+														className="btn btn-primary"
+													>
+														<i className="bi bi-qr-code me-2" />
+														Tiếp tục thanh toán
+													</Link>
+												)}
+
+											{current.payment?.paymentOrderCode == null && (
+												<>
+													<p className="text-muted">
+														Đăng ký này chưa được liên kết với PayOS. Vui lòng
+														hủy và đăng ký lại.
+													</p>
+
+													<button
+														className="btn btn-outline-danger"
+														disabled={
+															isBusy ||
+															current.id == null ||
+															current.payment?.status !== "Pending"
+														}
+														onClick={() => handleCancel(String(current.id))}
+													>
+														Hủy đăng ký
+													</button>
+												</>
+											)}
 										</>
 									) : (
 										<>
