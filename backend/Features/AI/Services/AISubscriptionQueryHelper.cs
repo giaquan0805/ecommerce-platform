@@ -181,7 +181,22 @@ namespace ecommerce_platform.Features.AI.Services
 
                         PaidAt = s.Payment.PaidAt,
                         CreatedAt = s.Payment.CreatedAt,
-                        Note = s.Payment.Note
+                        Note = s.Payment.Note,
+
+                        PaymentOrderCode = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => (long?)t.OrderCode)
+                            .FirstOrDefault(),
+
+                        CheckoutUrl = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => t.CheckoutUrl)
+                            .FirstOrDefault(),
+
+                        PaymentTransactionStatus = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => t.Status.ToString())
+                            .FirstOrDefault(),
                     }
             };
         }
@@ -315,7 +330,22 @@ namespace ecommerce_platform.Features.AI.Services
 
                         PaidAt = s.Payment.PaidAt,
                         CreatedAt = s.Payment.CreatedAt,
-                        Note = s.Payment.Note
+                        Note = s.Payment.Note,
+
+                        PaymentOrderCode = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => (long?)t.OrderCode)
+                            .FirstOrDefault(),
+
+                        CheckoutUrl = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => t.CheckoutUrl)
+                            .FirstOrDefault(),
+
+                        PaymentTransactionStatus = s.Payment.PaymentTransactions
+                            .OrderByDescending(t => t.Id)
+                            .Select(t => t.Status.ToString())
+                            .FirstOrDefault(),
                     }
             };
         }

@@ -426,17 +426,26 @@ namespace ecommerce_platform.Features.Orders.Services
                     "Order payment was not found.");
             }
 
-            // Stage 09 chỉ hỗ trợ COD
-            if (payment.Method != PaymentMethod.COD)
+            if (payment.Method == PaymentMethod.COD)
+            {
+                if (payment.Status != PaymentStatus.Pending)
+                {
+                    throw new ConflictException(
+                        "Invalid COD payment status.");
+                }
+            }
+            else if (payment.Method == PaymentMethod.PayOS)
+            {
+                if (payment.Status != PaymentStatus.Paid)
+                {
+                    throw new ConflictException(
+                        "The order has not been paid.");
+                }
+            }
+            else
             {
                 throw new BadRequestException(
-                    "This payment method is not currently supported.");
-            }
-
-            if (payment.Status != PaymentStatus.Pending)
-            {
-                throw new ConflictException(
-                    "Invalid payment status for this operation.");
+                    "Unsupported payment method.");
             }
 
             var now = DateTime.UtcNow;
@@ -446,8 +455,9 @@ namespace ecommerce_platform.Features.Orders.Services
             order.Status = newStatus;
             order.UpdatedAt = now;
 
-            // COD: Đã giao hàng đồng nghĩa đã thu tiền
-            if (newStatus == OrderStatus.Delivered)
+            // Chỉ xác nhận thu tiền khi giao hàng COD
+            if (newStatus == OrderStatus.Delivered &&
+                payment.Method == PaymentMethod.COD)
             {
                 payment.Status = PaymentStatus.Paid;
                 payment.PaidAt = now;

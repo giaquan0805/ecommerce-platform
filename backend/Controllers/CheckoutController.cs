@@ -86,5 +86,50 @@ namespace ecommerce_platform.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("{id:long}/payment-link")]
+        [ProducesResponseType(typeof(CheckoutResponse), StatusCodes.Status200OK)]
+        public async Task<IActionResult> CreatePaymentLink(
+            long id,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _checkoutService
+                .CreatePaymentLinkAsync(
+                    userId,
+                    id,
+                    cancellationToken);
+
+            return Ok(result);
+        }
+
+        [HttpPost("{id:long}/cancel-payment")]
+        [ProducesResponseType(typeof(CheckoutResponse), StatusCodes.Status200OK)]
+        public async Task<IActionResult> CancelPayment(
+            long id,
+            CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _checkoutService.CancelPaymentAsync(
+                userId,
+                id,
+                cancellationToken);
+
+            return Ok(result);
+        }
     }
 }
